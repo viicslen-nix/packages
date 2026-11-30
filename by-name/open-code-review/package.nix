@@ -3,60 +3,53 @@
   buildGoModule,
   fetchFromGitHub,
   nix-update-script,
-}: let
-  # Go expression standing in for os.UserHomeDir(): `$var`, else `$HOME/fallback`.
-  xdgDir = var: fallback: ''func() (string, error) { if d := os.Getenv("${var}"); d != "" { return d, nil }; h, err := os.UserHomeDir(); return filepath.Join(h, "${fallback}"), err }()'';
-  home = ''filepath.Join(home, ".opencodereview"'';
-  xdg = ''filepath.Join(home, "opencodereview"'';
-in
-  buildGoModule (finalAttrs: {
-    pname = "open-code-review";
-    version = "1.14.4";
+}:
+buildGoModule (finalAttrs: {
+  pname = "open-code-review";
+  version = "1.14.5";
 
-    src = fetchFromGitHub {
-      owner = "alibaba";
-      repo = "open-code-review";
-      tag = "v${finalAttrs.version}";
-      hash = "sha256-8Se1l4LO8V3Q0qj6UwiuHyT+vK48Zc9EV6gg6fkTGJg=";
-    };
+  src = fetchFromGitHub {
+    owner = "alibaba";
+    repo = "open-code-review";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-YtMAgvnyTUX4z3A1lrTQyMSb43WJvL/V4jsHKxx9cw8=";
+  };
 
-    vendorHash = "sha256-60Z3sPZEW4ELAS5KjtJZ9QaR5oekmnqe1PSLz7hOwkY=";
+  vendorHash = "sha256-60Z3sPZEW4ELAS5KjtJZ9QaR5oekmnqe1PSLz7hOwkY=";
 
-    subPackages = ["cmd/opencodereview"];
+  subPackages = ["cmd/opencodereview"];
 
-    # Upstream hardcodes ~/.opencodereview; split it across XDG config/data/state.
-    postPatch = ''
-      substituteInPlace cmd/opencodereview/config_cmd.go internal/telemetry/config.go internal/config/rules/system_rules.go \
-        --replace-fail 'os.UserHomeDir()' 'os.UserConfigDir()' \
-        --replace-fail '${home}' '${xdg}'
-      substituteInPlace internal/chatgptauth/store.go \
-        --replace-fail 'os.UserHomeDir()' '${xdgDir "XDG_DATA_HOME" ".local/share"}' \
-        --replace-fail '${home}' '${xdg}'
-      substituteInPlace internal/session/{delete,list,persist,resume,raw_writer}.go internal/viewer/store.go \
-        --replace-fail 'os.UserHomeDir()' '${xdgDir "XDG_STATE_HOME" ".local/state"}' \
-        --replace-fail '${home}' '${xdg}'
-    '';
+  # Upstream keeps everything in ~/.opencodereview; split it across XDG config/data/state.
+  postPatch = ''
+    cp ${./xdg.go} internal/ocrhome/xdg.go
+    substituteInPlace cmd/opencodereview/config_cmd.go internal/telemetry/config.go internal/config/rules/system_rules.go \
+      --replace-fail 'ocrhome.Dir()' 'ocrhome.ConfigDir()'
+    substituteInPlace internal/chatgptauth/store.go \
+      --replace-fail 'ocrhome.Dir()' 'ocrhome.DataDir()'
+    substituteInPlace internal/session/{delete,list,persist,resume,raw_writer}.go internal/viewer/store.go \
+      --replace-fail 'ocrhome.Dir()' 'ocrhome.StateDir()'
+  '';
 
-    # the suite pins ~/.opencodereview paths and needs git fixtures
-    doCheck = false;
+  # the suite pins ~/.opencodereview paths and needs git fixtures
+  doCheck = false;
 
-    ldflags = [
-      "-s"
-      "-w"
-      "-X main.Version=v${finalAttrs.version}"
-    ];
+  ldflags = [
+    "-s"
+    "-w"
+    "-X main.Version=v${finalAttrs.version}"
+  ];
 
-    postInstall = ''
-      ln -s $out/bin/opencodereview $out/bin/ocr
-    '';
+  postInstall = ''
+    ln -s $out/bin/opencodereview $out/bin/ocr
+  '';
 
-    passthru.updateScript = nix-update-script {};
+  passthru.updateScript = nix-update-script {};
 
-    meta = {
-      description = "LLM code review CLI with line-level comments and built-in rulesets";
-      homepage = "https://open-codereview.ai";
-      changelog = "https://github.com/alibaba/open-code-review/releases/tag/v${finalAttrs.version}";
-      license = lib.licenses.asl20;
-      mainProgram = "ocr";
-    };
-  })
+  meta = {
+    description = "LLM code review CLI with line-level comments and built-in rulesets";
+    homepage = "https://open-codereview.ai";
+    changelog = "https://github.com/alibaba/open-code-review/releases/tag/v${finalAttrs.version}";
+    license = lib.licenses.asl20;
+    mainProgram = "ocr";
+  };
+})
