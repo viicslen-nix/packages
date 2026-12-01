@@ -104,13 +104,16 @@ and small binaries that are already stripped.
 threshold. vite-plus's "cache disabled" is not worth chasing: each `vp` task
 runs once in a fresh sandbox, so a cache could never hit.
 
-**Local patches.** Neither is upstream, so a bump whose source no longer takes
+**Local patches.** None is upstream, so a bump whose source no longer takes
 one fails in `patchPhase`; regenerate it against the new tag or drop it.
 `draft-picker-sidebar-filter.patch` makes the new-thread project picker follow
 the sidebar project filter (upstream PR #46359, closed as a feature request;
 idea in discussion #46425). `sidebar-project-checkboxes.patch` gives each row
 of the sidebar project filter a checkbox that hides or shows that project; it
-applies on top of the first.
+applies on top of the first. `hidden-projects.patch` (on top of both) adds a
+per-device "Hide on this device" switch in a project's settings: the project
+reads as archived in every picker and its threads leave the sidebar and
+palette, stored in the client's localStorage. Settings still lists it to unhide.
 
 ## `app-image`
 
