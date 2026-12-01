@@ -104,6 +104,14 @@ and small binaries that are already stripped.
 threshold. vite-plus's "cache disabled" is not worth chasing: each `vp` task
 runs once in a fresh sandbox, so a cache could never hit.
 
+**Local patches.** Neither is upstream, so a bump whose source no longer takes
+one fails in `patchPhase`; regenerate it against the new tag or drop it.
+`draft-picker-sidebar-filter.patch` makes the new-thread project picker follow
+the sidebar project filter (upstream PR #46359, closed as a feature request;
+idea in discussion #46425). `sidebar-project-checkboxes.patch` gives each row
+of the sidebar project filter a checkbox that hides or shows that project; it
+applies on top of the first.
+
 ## `app-image`
 
 Stable release AppImage. Its desktop id is `t3code-appimage` for the same

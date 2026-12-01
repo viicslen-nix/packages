@@ -1,0 +1,131 @@
+From 185ded9c994cf8ac339d681f05ef5da3acb12e1c Mon Sep 17 00:00:00 2001
+From: Victor R <39545521+viicslen@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 17:07:44 -0500
+Subject: [PATCH] fix(web): draft project picker follows the sidebar filter
+
+The "What should we build in" picker listed every project, including ones the
+sidebar filter hides. It now lists the filtered projects plus the draft's own.
+
+Fixes #46358
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../src/components/chat/DraftHeroHeadline.tsx | 21 ++++++++++++-------
+ apps/web/src/environmentGrouping.test.ts      | 17 +++++++++++++++
+ apps/web/src/sidebarProjectGrouping.ts        | 13 ++++++++++++
+ 3 files changed, 44 insertions(+), 7 deletions(-)
+
+diff --git a/apps/web/src/components/chat/DraftHeroHeadline.tsx b/apps/web/src/components/chat/DraftHeroHeadline.tsx
+index 91f0425645..1ee4d38227 100644
+--- a/apps/web/src/components/chat/DraftHeroHeadline.tsx
++++ b/apps/web/src/components/chat/DraftHeroHeadline.tsx
+@@ -23,8 +23,10 @@ import {
+ } from "@t3tools/client-runtime/state/project-grouping";
+ import {
+   buildSidebarProjectPickerEntries,
++  filterProjectGroupsToSidebarScope,
+   projectGroupsSpanEnvironments,
+ } from "~/sidebarProjectGrouping";
++import { useUiStateStore } from "~/uiStateStore";
+ import { useProjects } from "~/state/entities";
+ import { useEnvironments, usePrimaryEnvironmentId } from "~/state/environments";
+ import { ProjectEnvironmentBadge } from "../ProjectEnvironmentBadge";
+@@ -82,6 +84,7 @@ export function DraftHeroHeadline({
+   const [pickerQuery, setPickerQuery] = useState("");
+   const pickerFilter = useComboboxFilter();
+   const highlightedPickerValueRef = useRef<string | null>(null);
++  const sidebarProjectScopeKeys = useUiStateStore((store) => store.sidebarProjectScopeKeys);
+   const { canPinProjectGroup, toggleProjectGroupPin } = useProjectPin();
+ 
+   const environmentLabelById = new Map(
+@@ -98,13 +101,6 @@ export function DraftHeroHeadline({
+         ] as const,
+     ),
+   );
+-  const projectPickerEntries = buildSidebarProjectPickerEntries({
+-    groups: pickableProjectGroups(projectGroups),
+-    preferredProjectRef: activeProjectRef,
+-  });
+-  const projectEntryByKey = new Map(
+-    projectPickerEntries.map((entry) => [entry.group.projectKey, entry] as const),
+-  );
+   const activeProjectGroup =
+     activeProjectRef === null
+       ? null
+@@ -114,6 +110,17 @@ export function DraftHeroHeadline({
+           ),
+         ) ?? null);
+   const activeProjectKey = activeProjectGroup?.projectKey ?? "";
++  const projectPickerEntries = buildSidebarProjectPickerEntries({
++    groups: filterProjectGroupsToSidebarScope(
++      pickableProjectGroups(projectGroups),
++      sidebarProjectScopeKeys,
++      activeProjectKey,
++    ),
++    preferredProjectRef: activeProjectRef,
++  });
++  const projectEntryByKey = new Map(
++    projectPickerEntries.map((entry) => [entry.group.projectKey, entry] as const),
++  );
+   const hasResolvedProject = activeProjectTitle !== null;
+   const canChooseProject = projectPickerEntries.length > 0;
+   const shouldShowProjectMenu = canChooseProject;
+diff --git a/apps/web/src/environmentGrouping.test.ts b/apps/web/src/environmentGrouping.test.ts
+index 9cb42b3d70..ecbce4a734 100644
+--- a/apps/web/src/environmentGrouping.test.ts
++++ b/apps/web/src/environmentGrouping.test.ts
+@@ -8,6 +8,7 @@ import {
+ import {
+   buildSidebarProjectPickerEntries,
+   buildSidebarProjectSnapshots,
++  filterProjectGroupsToSidebarScope,
+   resolveSidebarProjectScopeKey,
+   getSidebarProjectSettingsKey,
+ } from "./sidebarProjectGrouping";
+@@ -342,3 +343,19 @@ describe("environment grouping", () => {
+     expect(entries.map((entry) => entry.group.displayName)).toEqual(["current", "pinned", "other"]);
+   });
+ });
++
++describe("filterProjectGroupsToSidebarScope", () => {
++  const groups = [{ projectKey: "work" }, { projectKey: "personal" }, { projectKey: "other" }];
++
++  it("keeps the filtered projects and the draft's own project", () => {
++    expect(filterProjectGroupsToSidebarScope(groups, ["personal"], "other")).toEqual([
++      { projectKey: "personal" },
++      { projectKey: "other" },
++    ]);
++  });
++
++  it("shows every project when the filter matches none", () => {
++    expect(filterProjectGroupsToSidebarScope(groups, [], null)).toBe(groups);
++    expect(filterProjectGroupsToSidebarScope(groups, ["removed"], "work")).toBe(groups);
++  });
++});
+diff --git a/apps/web/src/sidebarProjectGrouping.ts b/apps/web/src/sidebarProjectGrouping.ts
+index aaf4bcf57b..55b2ce9c4a 100644
+--- a/apps/web/src/sidebarProjectGrouping.ts
++++ b/apps/web/src/sidebarProjectGrouping.ts
+@@ -217,6 +217,19 @@ export function buildSidebarProjectSnapshots(
+   });
+ }
+ 
++// The new-thread picker follows the sidebar filter, keeping the draft's own project so the
++// selection stays visible. A filter that matches nothing (none set, or a removed project) shows all.
++export function filterProjectGroupsToSidebarScope<T extends { readonly projectKey: string }>(
++  groups: ReadonlyArray<T>,
++  scopeKeys: ReadonlyArray<string>,
++  keepProjectKey: string | null,
++): ReadonlyArray<T> {
++  if (!groups.some((group) => scopeKeys.includes(group.projectKey))) return groups;
++  return groups.filter(
++    (group) => scopeKeys.includes(group.projectKey) || group.projectKey === keepProjectKey,
++  );
++}
++
+ export function buildSidebarProjectPickerEntries(input: {
+   groups: ReadonlyArray<SidebarProjectSnapshot>;
+   preferredProjectRef: ScopedProjectRef | null;
+-- 
+2.56.0
+
