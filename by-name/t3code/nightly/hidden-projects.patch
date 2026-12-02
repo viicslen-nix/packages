@@ -1,5 +1,5 @@
 diff --git a/apps/web/src/components/CommandPaletteLookups.ts b/apps/web/src/components/CommandPaletteLookups.ts
-index 75e94a33e0..9a203e57e2 100644
+index a551d10e..5393f781 100644
 --- a/apps/web/src/components/CommandPaletteLookups.ts
 +++ b/apps/web/src/components/CommandPaletteLookups.ts
 @@ -63,6 +63,7 @@ export function useSortedProjectGroups(environmentLabelById: ReadonlyMap<Environ
@@ -19,10 +19,10 @@ index 75e94a33e0..9a203e57e2 100644
      resolveEnvironmentLabel: (environmentId) => environmentLabelById.get(environmentId) ?? null,
    });
 diff --git a/apps/web/src/components/Sidebar.tsx b/apps/web/src/components/Sidebar.tsx
-index 8b5a9dd0ae..b506ed1513 100644
+index 4e462a77..8338df50 100644
 --- a/apps/web/src/components/Sidebar.tsx
 +++ b/apps/web/src/components/Sidebar.tsx
-@@ -1055,6 +1055,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+@@ -1057,6 +1057,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
    const projectGroupsRef = useRef(projectGroups);
    const persistedProjectScopeKeys = useUiStateStore((store) => store.sidebarProjectScopeKeys);
    const setPersistedProjectScopeKeys = useUiStateStore((store) => store.setSidebarProjectScopeKeys);
@@ -31,15 +31,15 @@ index 8b5a9dd0ae..b506ed1513 100644
    const [projectScopeMenuState, dispatchProjectScopeMenu] = useReducer(
      reduceSidebarProjectScopeMenuState,
      { open: false, query: "" },
-@@ -1336,6 +1338,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+@@ -1338,6 +1340,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                    ]
                  : []),
-               { id: "project-settings", label: gt("Project settings"), icon: "settings" },
-+              ...(group.isScratch ? [] : [{ id: "hide", label: gt("Hide on this device") }]),
+               { id: "project-settings", label: gt`Project settings`, icon: "settings" },
++              ...(group.isScratch ? [] : [{ id: "hide", label: gt`Hide on this device` }]),
              ],
              position,
              source,
-@@ -1356,6 +1359,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+@@ -1358,6 +1361,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
            case "project-settings":
              openProjectSettings(group);
              return;
@@ -49,7 +49,7 @@ index 8b5a9dd0ae..b506ed1513 100644
          }
        })();
      },
-@@ -1411,7 +1417,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+@@ -1413,7 +1419,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
      folderGroups: boringSidebarEnabled
        ? scopedProjectGroups.length === 0
          ? // An archived project keeps a folder for its active threads, below the rest.
@@ -64,7 +64,7 @@ index 8b5a9dd0ae..b506ed1513 100644
        : null,
      keepEmptyFolders: (group) =>
 diff --git a/apps/web/src/components/settings/ProjectSettingsPanel.tsx b/apps/web/src/components/settings/ProjectSettingsPanel.tsx
-index d10dfaaa8f..5080c9f251 100644
+index 3a2194ef..8cfd035e 100644
 --- a/apps/web/src/components/settings/ProjectSettingsPanel.tsx
 +++ b/apps/web/src/components/settings/ProjectSettingsPanel.tsx
 @@ -63,6 +63,7 @@ import {
@@ -75,7 +75,7 @@ index d10dfaaa8f..5080c9f251 100644
  import { readUnloadedThreadCount } from "../../state/olderSettledShelf";
  import { settingsScopeEnvironmentLabels } from "./settingsScopeAxis";
  import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-@@ -304,6 +305,10 @@ function ProjectDetail({
+@@ -303,6 +304,10 @@ function ProjectDetail({
        : undefined;
  
    const { updateProjectGroup, canOrganizeProjectGroup } = useProjectGroupUpdate();
@@ -86,23 +86,21 @@ index d10dfaaa8f..5080c9f251 100644
    const updateAllMembers = (
      input: ProjectGroupUpdate | ((member: SidebarProjectGroupMember) => ProjectGroupUpdate),
      failureTitle: string,
-@@ -690,6 +695,23 @@ function ProjectDetail({
+@@ -687,6 +692,21 @@ function ProjectDetail({
                />
              </>
            ) : null}
 +          {group.isScratch ? null : (
 +            <SettingsRow
-+              title={gt("Hide on this device")}
-+              description={gt(
-+                "Hides the project and its threads in this app only. Other devices still show it.",
-+              )}
++              title={gt`Hide on this device`}
++              description={gt`Hides the project and its threads in this app only. Other devices still show it.`}
 +              control={
 +                <Switch
 +                  checked={hiddenOnDevice}
 +                  onCheckedChange={(checked) =>
 +                    setProjectHidden(group.projectKey, Boolean(checked))
 +                  }
-+                  aria-label={gt("Hide on this device")}
++                  aria-label={gt`Hide on this device`}
 +                />
 +              }
 +            />
@@ -111,7 +109,7 @@ index d10dfaaa8f..5080c9f251 100644
          <ProjectDefaultsSettings category="project" />
          <ProjectActionsSettings />
 diff --git a/apps/web/src/environmentGrouping.test.ts b/apps/web/src/environmentGrouping.test.ts
-index ecbce4a734..7caa5de6a4 100644
+index ecbce4a7..7caa5de6 100644
 --- a/apps/web/src/environmentGrouping.test.ts
 +++ b/apps/web/src/environmentGrouping.test.ts
 @@ -9,6 +9,7 @@ import {
@@ -154,7 +152,7 @@ index ecbce4a734..7caa5de6a4 100644
    it("opens physical scratch settings from the merged filter, including a remote thread target", () => {
      const local = makeProject({
 diff --git a/apps/web/src/hooks/useHandleNewThread.ts b/apps/web/src/hooks/useHandleNewThread.ts
-index c48bbe331b..4b2e9e6571 100644
+index c48bbe33..4b2e9e65 100644
 --- a/apps/web/src/hooks/useHandleNewThread.ts
 +++ b/apps/web/src/hooks/useHandleNewThread.ts
 @@ -32,6 +32,7 @@ import {
@@ -180,7 +178,7 @@ index c48bbe331b..4b2e9e6571 100644
      lastUsedProjectKey,
      defaultProjectFallbackReady,
 diff --git a/apps/web/src/hooks/useSidebarProjectGroups.ts b/apps/web/src/hooks/useSidebarProjectGroups.ts
-index 7a0036d357..d76a2b3cf4 100644
+index 7a0036d3..d76a2b3c 100644
 --- a/apps/web/src/hooks/useSidebarProjectGroups.ts
 +++ b/apps/web/src/hooks/useSidebarProjectGroups.ts
 @@ -18,6 +18,7 @@ export function useSidebarProjectGroups() {
@@ -200,7 +198,7 @@ index 7a0036d357..d76a2b3cf4 100644
        resolveEnvironmentLabel: (environmentId) => labels.get(environmentId) ?? null,
      },
 diff --git a/apps/web/src/routes/_chat.index.tsx b/apps/web/src/routes/_chat.index.tsx
-index 2e6ee53809..fb34f5aeff 100644
+index ad6961f9..35486280 100644
 --- a/apps/web/src/routes/_chat.index.tsx
 +++ b/apps/web/src/routes/_chat.index.tsx
 @@ -1,6 +1,6 @@
@@ -241,7 +239,7 @@ index 2e6ee53809..fb34f5aeff 100644
        "updated_at",
      )[0] ?? null;
 diff --git a/apps/web/src/shortcuts/chatRouteCommands.ts b/apps/web/src/shortcuts/chatRouteCommands.ts
-index 90ccf9fc20..0f656f9311 100644
+index 90ccf9fc..0f656f93 100644
 --- a/apps/web/src/shortcuts/chatRouteCommands.ts
 +++ b/apps/web/src/shortcuts/chatRouteCommands.ts
 @@ -1,4 +1,5 @@
@@ -294,7 +292,7 @@ index 90ccf9fc20..0f656f9311 100644
        resolveEnvironmentLabel: () => null,
      });
 diff --git a/apps/web/src/sidebarProjectGrouping.ts b/apps/web/src/sidebarProjectGrouping.ts
-index 55b2ce9c4a..900e9eae25 100644
+index 3bc5e646..95027861 100644
 --- a/apps/web/src/sidebarProjectGrouping.ts
 +++ b/apps/web/src/sidebarProjectGrouping.ts
 @@ -3,8 +3,10 @@ import type {
@@ -348,10 +346,10 @@ index 55b2ce9c4a..900e9eae25 100644
  // selection stays visible. A filter that matches nothing (none set, or a removed project) shows all.
  export function filterProjectGroupsToSidebarScope<T extends { readonly projectKey: string }>(
 diff --git a/apps/web/src/state/entities.ts b/apps/web/src/state/entities.ts
-index a40937ce7d..5e1b022ccc 100644
+index 54da7482..b909b24f 100644
 --- a/apps/web/src/state/entities.ts
 +++ b/apps/web/src/state/entities.ts
-@@ -42,6 +42,11 @@ import {
+@@ -43,6 +43,11 @@ import {
  import { environmentThreadDetails, environmentThreadShells } from "./threads";
  import { waitForAtomValue } from "./waitForAtomValue";
  import { m } from "../i18n/messages";
@@ -363,7 +361,7 @@ index a40937ce7d..5e1b022ccc 100644
  
  const EMPTY_THREAD_REFS: ReadonlyArray<ScopedThreadRef> = Object.freeze([]);
  const EMPTY_VISIBLE_TURN_ITEMS: ReadonlyArray<OrchestrationV2ProjectedTurnItem> = Object.freeze([]);
-@@ -127,8 +132,29 @@ export function useHiddenThreadKeys(): ReadonlySet<string> {
+@@ -128,8 +133,29 @@ export function useHiddenThreadKeys(): ReadonlySet<string> {
  
  /** Thread shells minus those the tag filter hides, for lists that show threads to the user. */
  export function useVisibleThreadShells(enabled = true): ReadonlyArray<EnvironmentThreadShell> {
@@ -395,7 +393,7 @@ index a40937ce7d..5e1b022ccc 100644
    );
  }
  
-@@ -170,7 +196,9 @@ export function useQuietThreadShell(ref: ScopedThreadRef | null): EnvironmentThr
+@@ -171,7 +197,9 @@ export function useQuietThreadShell(ref: ScopedThreadRef | null): EnvironmentThr
  
  /** Every thread shell, held through streaming ticks; see quietThreadShellAtom. */
  export function useQuietThreadShells(): ReadonlyArray<EnvironmentThreadShell> {
@@ -407,7 +405,7 @@ index a40937ce7d..5e1b022ccc 100644
  
  export function useChildThreadInputs(ref: ScopedThreadRef | null) {
 diff --git a/apps/web/src/uiStateStore.test.ts b/apps/web/src/uiStateStore.test.ts
-index 5205d37ae3..53d0685629 100644
+index 5205d37a..53d06856 100644
 --- a/apps/web/src/uiStateStore.test.ts
 +++ b/apps/web/src/uiStateStore.test.ts
 @@ -20,6 +20,7 @@ function makeUiState(overrides: Partial<UiState> = {}): UiState {
@@ -435,7 +433,7 @@ index 5205d37ae3..53d0685629 100644
        pullRequestMergeMethod: "merge",
      });
 diff --git a/apps/web/src/uiStateStore.ts b/apps/web/src/uiStateStore.ts
-index 38512d0659..a31f628c10 100644
+index 38512d06..a31f628c 100644
 --- a/apps/web/src/uiStateStore.ts
 +++ b/apps/web/src/uiStateStore.ts
 @@ -28,6 +28,7 @@ export interface PersistedUiState {
