@@ -64,6 +64,10 @@ latest_other() {
   elif grep -q 'cli\.coderabbit\.ai' "$f"; then
     # ponytail: matched by host; generalise only if a second vendor CDN turns up
     curl -fsSL https://cli.coderabbit.ai/releases/latest/VERSION | tr -d '[:space:]'
+  elif grep -q 'betterbird\.eu' "$f"; then
+    # upstream deletes superseded tarballs, so a stale pin 404s rather than just aging
+    curl -fsIL -o /dev/null -w '%{url_effective}' 'https://www.betterbird.eu/downloads/get.php?os=linux&lang=en-US&version=release' |
+      sed -n 's|.*/betterbird-\(.*\)\.en-US\.linux-x86_64\.tar\.xz$|\1|p'
   fi
 }
 
@@ -178,7 +182,10 @@ bump() {
     args+=(--version "$(vivaldi_latest "${attr#vivaldi-}")")
   fi
   [[ $attr != openwiki ]] || args+=(--src-only)
-  nix run nixpkgs#nix-update -- --flake "$attr" ${args[@]+"${args[@]}"}
+  # on the wrapper, version/src resolve into nixpkgs' thunderbird wrapper and the hash is never touched
+  local target=$attr
+  [[ $attr != betterbird ]] || target=betterbird.unwrapped
+  nix run nixpkgs#nix-update -- --flake "$target" ${args[@]+"${args[@]}"}
   [[ $attr != openwiki ]] || openwiki_lock
 }
 
