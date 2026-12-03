@@ -6,13 +6,13 @@
 }:
 buildGoModule (finalAttrs: {
   pname = "open-code-review";
-  version = "1.14.7";
+  version = "1.14.8";
 
   src = fetchFromGitHub {
     owner = "alibaba";
     repo = "open-code-review";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-aYNd2Pd01xTm2vtGD2HMe/E+bZlHZtXDX23QacwRHsQ=";
+    hash = "sha256-5T+LLJZOjdwTP5qy+SfV6LxycmKMq8sjuoU3sWJ0pj4=";
   };
 
   vendorHash = "sha256-60Z3sPZEW4ELAS5KjtJZ9QaR5oekmnqe1PSLz7hOwkY=";
