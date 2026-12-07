@@ -5,7 +5,7 @@
   autoPatchelfHook,
   glibc,
 }: let
-  version = "1.0.120";
+  version = "1.0.121";
 in
   stdenv.mkDerivation {
     pname = "github-copilot-cli";
@@ -15,7 +15,7 @@ in
       if stdenv.hostPlatform.isLinux && stdenv.hostPlatform.isx86_64
       then {
         url = "https://github.com/github/copilot-cli/releases/download/v${version}/copilot-linux-x64.tar.gz";
-        hash = "sha256-8jUV59yjuMf3oZg24k9zYhs1nv8MsYIY2Zige2/OuW8=";
+        hash = "sha256-J6Jp1BvVQ2ocyh+HY87clXxS5c8YWZk3Sp9nkRSg8mc=";
       }
       else throw "Unsupported platform: ${stdenv.hostPlatform.system}"
     );

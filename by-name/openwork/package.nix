@@ -5,12 +5,12 @@
   makeDesktopItem,
 }: let
   pname = "openwork";
-  version = "0.18.75";
+  version = "0.18.76";
 
   # upstream dropped the .deb after 0.2.x; releases are AppImages now
   src = fetchurl {
     url = "https://github.com/different-ai/openwork/releases/download/v${version}/openwork-linux-x86_64-${version}.AppImage";
-    hash = "sha256-nyhvH0fNVOezyH7uXneoTSUC6+3ysRuIrlzrUnUMRNg=";
+    hash = "sha256-rHHc8+nqfbLIV6ZR3yNFd7E4RYwjgyRENdx+CIaSCrU=";
   };
 
   appimageContents = appimageTools.extract {inherit pname version src;};
