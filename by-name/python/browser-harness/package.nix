@@ -6,17 +6,17 @@
 }:
 python3Packages.buildPythonPackage rec {
   pname = "browser-harness";
-  version = "0.1.15";
+  version = "0.1.16";
   pyproject = true;
 
   src = fetchPypi {
     pname = "browser_harness";
     inherit version;
-    hash = "sha256-eQ0p2xL9hMPrfXZTE4WAaYf+5rrOdKGMPiGub1zcmpk=";
+    hash = "sha256-N8UCfw3ewvbEvlrMrPJuONPWdr5rgT3K/3svOcqWgCs=";
   };
 
   postPatch = ''
-    substituteInPlace pyproject.toml --replace-fail '"setuptools==84.0.0"' '"setuptools"'
+    sed -i -E 's/"setuptools==[^"]*"/"setuptools"/' pyproject.toml
   '';
 
   build-system = [python3Packages.setuptools];
