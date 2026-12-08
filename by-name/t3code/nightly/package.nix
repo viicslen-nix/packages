@@ -6,7 +6,7 @@
   # Named after llm-agents' wrapper argument: the t3code home-manager module `.override`s it.
   t3code-unwrapped ? null,
 }: let
-  version = "0.1.15-nightly.20261207.5864";
+  version = "0.1.16-nightly.20261208.5927";
 
   # Toolchain from llm-agents' nixpkgs, not ours: hosts override our nixpkgs, and the pnpmDeps hash depends on pnpm.
   stable = llm-agents.t3code.unwrapped.override {
@@ -25,7 +25,7 @@
     owner = "pingdotgg";
     repo = "t3code";
     tag = "v${version}";
-    hash = "sha256-EMJ5tzpoNfg2LUPcLSu8Fshy8rxE7Av+ZP9RHO6xeEQ=";
+    hash = "sha256-y9taidzOFF6GiOEn47uwYwjRNsJcYP4tivNn7+IhcL4=";
   };
 
   # A changed Cargo.lock surfaces as a cargo-vendor hash mismatch; set `cargoHash` here then.
@@ -33,6 +33,12 @@
     inherit version src;
     cargoHash = "sha256-QartZALjE2BxgfKcV3CJjtG6oSNE/Vcbz2ESx1UrRbk=";
   };
+
+  # Upstream's pnpm 12.26 lock records the override-resolved specifier; pnpm 12.9 rejects it against `catalog:`.
+  lockFix = ''
+    substituteInPlace apps/server/package.json \
+      --replace-fail '"undici": "catalog:"' '"undici": "8.12.4"'
+  '';
 
   cli = "t3-nightly";
   app = "t3code-desktop-nightly";
@@ -63,13 +69,15 @@
     pnpmDeps =
       (old.pnpmDeps.override {
         inherit version src;
-        hash = "sha256-tciDzCZSI22iaaA3SxJ5tt52cd4f7YjNKxgLyspwtPY=";
+        postPatch = lockFix;
+        hash = "sha256-DL5lx3QvtmyGm0DCGo1kqDHLz0hmNraVxFiugrbMakU=";
       }).overrideAttrs (o: {
         installPhase = replaceOrThrow "fetchPnpmDeps' --force" ''"--force"'' "" o.installPhase;
       });
 
     postPatch =
       (old.postPatch or "")
+      + lockFix
       + ''
         substituteInPlace apps/desktop/src/app/DesktopUserData.ts \
           --replace-fail 'current: "t3code-v2"' 'current: "t3code-nightly"'

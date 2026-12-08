@@ -89,6 +89,16 @@ different `pnpmDeps` hash. llm-agents' nixpkgs is left un-overridden, so the
 pin rule above covers it. pnpm 12's `deploy` adds per-package `.bin` shims;
 nothing else in the outputs changed.
 
+**`lockFix`: upstream's lock is newer than our pnpm.** From `v0.1.15` upstream
+writes its lock with pnpm 12.26, which records a catalog dependency that an
+override also pins (`undici`: `"undici@^8": "catalog:"`) with the resolved
+specifier `8.12.4`. nixpkgs' pnpm 12.9 still compares it against `catalog:` in
+`apps/server/package.json` and fails `--frozen-lockfile` in both the fetcher
+and the build. `lockFix` rewrites that manifest specifier to match the lock and
+runs in both `postPatch`es. If upstream bumps undici, the same frozen-lockfile
+error returns: update the version in `lockFix`. Drop it when `pnpm_12` reaches
+12.26.
+
 Not absorbed from nixpkgs' t3code: `fetcherVersion = 5` only keeps a virtual
 store out of the archive, and ours has none (`v11/files` + `index.db.sql`).
 Newer nixpkgs exports `pnpm_config_force_ignores_platform=true` because pnpm
