@@ -6,25 +6,19 @@
 }:
 buildGoModule (finalAttrs: {
   pname = "iris";
-  version = "0.8.1";
+  version = "0.8.2";
 
   src = fetchFromGitHub {
     owner = "versenilvis";
     repo = "iris";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-zUXq89D5UY+3DGxFbmxKY73eQTID59gsO53Re4zmziY=";
+    hash = "sha256-blECo+iYiHZOWLt9eyS2EOPrq6e+/Owvy9uM1IMG6Xo=";
   };
-
-  # Upstream supports bash, zsh and fish only. The patch adds a nushell
-  # adapter (`iris init nu`, `--shell nu`) and fixes core.shell being
-  # validated and logged but never actually read by the wrapper.
-  # Drop it once versenilvis/iris carries nushell support upstream.
-  patches = [./nushell-adapter.patch];
 
   subPackages = ["cmd/iris"];
 
   proxyVendor = true;
-  vendorHash = "sha256-q1szUQkhdKq2VhMuWYYWTahmDxGeVjvHLmjciZu3cBU=";
+  vendorHash = "sha256-huyTWK6ef42KY2zmFIQuFoeR8B8XKHE7OVfFnfefeCU=";
 
   # the suite shells out to bash/zsh/fish and pokes at $HOME
   doCheck = false;
@@ -39,7 +33,6 @@ buildGoModule (finalAttrs: {
     changelog = "https://github.com/versenilvis/iris/releases/tag/v${finalAttrs.version}";
     license = lib.licenses.bsd0;
     mainProgram = "iris";
-    # the nushell hook reaches the IRIS_FD pipe through /proc/self/fd
-    platforms = lib.platforms.linux;
+    platforms = lib.platforms.unix;
   };
 })
