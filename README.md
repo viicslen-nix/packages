@@ -95,6 +95,10 @@ Recipes live in the [`Justfile`](Justfile), backed by
 | `just bump-outdated` | Bump everything `outdated` flags, to that exact version |
 | `just bump-all` | Try every package carrying a src hash; list the ones nix-update can't resolve |
 
+The bump recipes print one line per package; nix-update's full output goes to
+`${XDG_CACHE_HOME:-~/.cache}/nix-packages/bump/<attr>.log`, and a failure shows
+its error plus that path.
+
 ```bash
 nix fmt          # deadnix, statix, alejandra, shfmt
 nix flake check  # formatting + statix gates

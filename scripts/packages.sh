@@ -207,7 +207,7 @@ failure_summary() {
     return
   fi
   echo "$err"
-  sed -n '/^--- nix stderr/,$p' "$1" | grep -E 'error|FAILED' |
+  sed -n '/^--- nix stderr/,$p' "$1" | grep -E 'error|FAILED' | grep -v '^[[:space:]>]*Warning:' |
     sed 's/^[[:space:]]*>\{0,1\}[[:space:]]*//' | awk '!seen[$0]++' | tail -n 4 || true
 }
 
