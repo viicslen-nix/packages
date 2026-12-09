@@ -19,6 +19,13 @@ set -euo pipefail
 # the subflake root, wherever it is checked out
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
+if [[ -t 1 && -z ${NO_COLOR-} ]]; then
+  B=$'\e[1m' D=$'\e[2m' R=$'\e[31m' G=$'\e[32m' Y=$'\e[33m' N=$'\e[0m'
+else
+  B='' D='' R='' G='' Y='' N=''
+fi
+logdir=${XDG_CACHE_HOME:-$HOME/.cache}/nix-packages/bump
+
 # by-name/<dir>/package.nix -> <dir>; by-name/<dir>/<name>.nix -> <dir>/<name>
 attr_of() {
   local f=$1 d=${1%/*} a
@@ -185,8 +192,54 @@ bump() {
   # on the wrapper, version/src resolve into nixpkgs' thunderbird wrapper and the hash is never touched
   local target=$attr
   [[ $attr != betterbird ]] || target=betterbird.unwrapped
-  nix run nixpkgs#nix-update -- --flake "$target" ${args[@]+"${args[@]}"}
+  # callers run bump under ||, which disables errexit in here
+  nix run nixpkgs#nix-update -- --flake "$target" ${args[@]+"${args[@]}"} || return
   [[ $attr != openwiki ]] || openwiki_lock
+}
+
+# The error out of a bump log: nix-update's exception message plus the telling
+# lines of the nix stderr it quotes, else the log's tail
+failure_summary() {
+  local err
+  err=$(grep -E '^[A-Za-z_.]+(Error|Exception): ' "$1" | tail -1 | sed 's/^[^:]*: //') || true
+  if [[ -z $err ]]; then
+    grep -v '^[[:space:]]*$' "$1" | tail -n 5 || true
+    return
+  fi
+  echo "$err"
+  sed -n '/^--- nix stderr/,$p' "$1" | grep -E 'error|FAILED' |
+    sed 's/^[[:space:]]*>\{0,1\}[[:space:]]*//' | awk '!seen[$0]++' | tail -n 4 || true
+}
+
+# bump with its output kept in a per-attr log: one status line, and the error on failure
+bump_quiet() {
+  local attr=$1 log rc start=$SECONDS change
+  shift
+  mkdir -p "$logdir"
+  log=$logdir/$attr.log
+  [[ ! -t 1 ]] || printf '  %s•%s %s' "$Y" "$N" "$attr"
+  bump "$attr" "$@" >"$log" 2>&1 && rc=0 || rc=$?
+  [[ ! -t 1 ]] || printf '\r\e[K'
+  change=$(sed -n 's/^Update \(.*\) -> \([^ ]*\) in .*/\1 → \2/p' "$log" | head -1)
+  if ((rc == 0)); then
+    printf '  %s✓%s %-24s %s %s%ds%s\n' "$G" "$N" "$attr" "${change:-no version change}" "$D" $((SECONDS - start)) "$N"
+  else
+    printf '  %s✗%s %-24s %s\n' "$R" "$N" "$attr" "$change"
+    failure_summary "$log" | sed "s|^|      $D|; s|\$|$N|"
+    printf '      %slog: %s%s\n' "$D" "$log" "$N"
+  fi
+  return "$rc"
+}
+
+# report the tally after a batch of bump_quiet
+bump_summary() {
+  local ok=$1 label=$2
+  shift 2
+  if [[ $# -eq 0 ]]; then
+    printf '%s%d bumped%s\n' "$G" "$ok" "$N"
+  else
+    printf '%s%d bumped%s, %s%d %s:%s %s\n' "$G" "$ok" "$N" "$R" "$#" "$label" "$N" "$*"
+  fi
 }
 
 # openwiki's registry tarball ships no lockfile: regenerate it from the
@@ -219,26 +272,25 @@ bump_outdated() {
     echo 'everything up to date'
     return 0
   fi
-  printf 'bumping %d package(s)\n' "${#rows[@]}"
+  printf '%sBumping %d package(s)%s\n' "$B" "${#rows[@]}" "$N"
   for row in "${rows[@]}"; do
     read -r attr latest <<<"$row"
-    echo "==> $attr -> $latest"
-    bump "$attr" --version "$latest" "$@" || failed+=("$attr")
+    bump_quiet "$attr" --version "$latest" "$@" || failed+=("$attr")
   done
-  [[ ${#failed[@]} -eq 0 ]] || printf 'failed: %s\n' "${failed[*]}"
+  bump_summary $((${#rows[@]} - ${#failed[@]})) failed ${failed[@]+"${failed[@]}"}
 }
 
 # Try every package carrying a src hash; print the ones nix-update can't resolve
 bump_all() {
-  local f attr skipped=()
+  local f attr n=0 skipped=()
   while read -r f; do
     grep -qE '(hash|sha256|sha512) = "' "$f" || continue
     attr=$(attr_of "$f")
-    echo "==> $attr"
-    bump "$attr" "$@" || skipped+=("$attr")
+    n=$((n + 1))
+    bump_quiet "$attr" "$@" || skipped+=("$attr")
   done < <(package_files)
   # ponytail: no auto-retry with --version skip; run `bump <attr> --version <x>` for these
-  [[ ${#skipped[@]} -eq 0 ]] || printf 'skipped (no version detected): %s\n' "${skipped[*]}"
+  bump_summary $((n - ${#skipped[@]})) skipped ${skipped[@]+"${skipped[@]}"}
 }
 
 cmd=${1:-list}
@@ -247,7 +299,7 @@ case $cmd in
   list) list ;;
   outdated) outdated ;;
   vivaldi-latest) vivaldi_latest "$@" ;;
-  bump) bump "$@" ;;
+  bump) bump_quiet "$@" ;;
   bump-outdated) bump_outdated "$@" ;;
   bump-all) bump_all "$@" ;;
   *)
