@@ -188,13 +188,14 @@ bump() {
   if [[ $attr == vivaldi-* && ! " ${args[*]-} " =~ " --version " ]]; then
     args+=(--version "$(vivaldi_latest "${attr#vivaldi-}")")
   fi
-  [[ $attr != openwiki ]] || args+=(--src-only)
+  local dir=by-name/${attr//.//}
+  [[ ! -f $dir/package-lock.json ]] || args+=(--src-only)
   # on the wrapper, version/src resolve into nixpkgs' thunderbird wrapper and the hash is never touched
   local target=$attr
   [[ $attr != betterbird ]] || target=betterbird.unwrapped
   # callers run bump under ||, which disables errexit in here
   nix run nixpkgs#nix-update -- --flake "$target" ${args[@]+"${args[@]}"} || return
-  [[ $attr != openwiki ]] || openwiki_lock
+  [[ ! -f $dir/package-lock.json ]] || npm_lock "$dir"
 }
 
 # The error out of a bump log: nix-update's exception message plus the telling
@@ -242,23 +243,25 @@ bump_summary() {
   fi
 }
 
-# openwiki's registry tarball ships no lockfile: regenerate it from the
-# package.json its postPatch builds, then the npmDepsHash that matches it
-openwiki_lock() {
-  local dir=by-name/openwiki version tmp hash
+# A registry tarball ships no lockfile: regenerate the one a package dir keeps
+# from the package.json its postPatch builds, then the npmDepsHash that matches it
+npm_lock() {
+  local dir=$1 name version url tmp hash
+  name=$(sed -n 's|.*registry\.npmjs\.org/\(.*\)/-/.*|\1|p' "$dir/package.nix" | head -1)
   version=$(sed -n 's/.*version = "\([^"]*\)".*/\1/p' "$dir/package.nix" | head -1)
+  url=$(curl -fsSL "https://registry.npmjs.org/$name/$version" | jq -r .dist.tarball) || return
   tmp=$(mktemp -d)
-  curl -fsSL "https://registry.npmjs.org/openwiki/-/openwiki-$version.tgz" | tar -xz -C "$tmp" package/package.json
-  nix shell nixpkgs#nodejs -c sh -c '
-    cd "$1" && node "$2" &&
-    npm install --package-lock-only --ignore-scripts --legacy-peer-deps' \
-    _ "$tmp/package" "$PWD/$dir/strip-package-json.js"
-  cp "$tmp/package/package-lock.json" "$dir/package-lock.json"
+  curl -fsSL "$url" | tar -xz -C "$tmp" package/package.json &&
+    nix shell nixpkgs#nodejs -c sh -c '
+      cd "$1" && node "$2" &&
+      npm install --package-lock-only --ignore-scripts --legacy-peer-deps' \
+      _ "$tmp/package" "$PWD/builders/strip-package-json.js" &&
+    cp "$tmp/package/package-lock.json" "$dir/package-lock.json" || { rm -rf "$tmp" && return 1; }
   rm -rf "$tmp"
   hash=$(nix run nixpkgs#prefetch-npm-deps -- "$dir/package-lock.json")
-  [[ $hash == sha256-* ]] || { echo "openwiki: prefetch-npm-deps gave '$hash'" >&2 && return 1; }
-  sed -i "s|npmDepsHash = \"[^\"]*\"|npmDepsHash = \"$hash\"|" "$dir/package.nix"
-  echo "openwiki: regenerated package-lock.json, npmDepsHash $hash"
+  [[ $hash == sha256-* ]] || { echo "$dir: prefetch-npm-deps gave '$hash'" >&2 && return 1; }
+  sed -i "s|npmDepsHash = [^;]*;|npmDepsHash = \"$hash\";|" "$dir/package.nix"
+  echo "$dir: regenerated package-lock.json, npmDepsHash $hash"
 }
 
 # Bump every package `outdated` reports as behind, to that exact version.

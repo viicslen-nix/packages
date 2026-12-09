@@ -18,7 +18,7 @@ buildNpmPackage (finalAttrs: {
   # The registry tarball ships no lockfile; `just bump openwiki` regenerates
   # package-lock.json and npmDepsHash from the same stripped package.json.
   postPatch = ''
-    ${lib.getExe nodejs} ${./strip-package-json.js}
+    ${lib.getExe nodejs} ${../../builders/strip-package-json.js}
     cp ${./package-lock.json} package-lock.json
   '';
 
