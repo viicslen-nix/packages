@@ -3,7 +3,7 @@
   thunderbird-esr-bin-unwrapped,
   wrapThunderbird,
 }: let
-  version = "153.8.0esr-bb14";
+  version = "153.9.0esr-bb15";
 
   unwrapped = thunderbird-esr-bin-unwrapped.overrideAttrs (old: {
     pname = "betterbird-unwrapped";
@@ -11,7 +11,7 @@
 
     src = fetchurl {
       url = "https://www.betterbird.eu/downloads/LinuxArchive/betterbird-${version}.en-US.linux-x86_64.tar.xz";
-      hash = "sha256-mJVp7tUip2eSoYFoHIyqqs7hhVmbD1uMT/Wk/p2SEpI=";
+      hash = "sha256-4ApGMELKvFsSlmlTkwKqX/ohtNEXBdNwnolZzXAPGW4=";
     };
 
     # libName must keep the "thunderbird" prefix: wrapThunderbird keys the mail desktop entry on it

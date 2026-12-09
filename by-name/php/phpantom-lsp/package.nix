@@ -1,11 +1,11 @@
 {pkgs}:
 pkgs.stdenv.mkDerivation rec {
   pname = "phpantom-lsp";
-  version = "1.0.0";
+  version = "1.1.0";
 
   src = pkgs.fetchurl {
     url = "https://github.com/AJenbo/phpantom_lsp/releases/download/${version}/phpantom_lsp-x86_64-unknown-linux-gnu.tar.gz";
-    hash = "sha256-H/+2FgZpiKP1/RfPASxfec5bbC367mKWCDlgcpn8KQY=";
+    hash = "sha256-83TnLr1R1emRuw5+OV7DpJs9x18QHmnkdD+QhRXp1+c=";
   };
 
   nativeBuildInputs = with pkgs; [
