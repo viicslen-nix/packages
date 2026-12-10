@@ -10,68 +10,56 @@ Fixes #46358
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- apps/web/src/components/chat/DraftHeroHeadline.tsx | 21 ++++++++++++++-------
+ apps/web/src/components/chat/DraftHeroHeadline.tsx |  9 ++++++++-
  apps/web/src/environmentGrouping.test.ts           | 17 +++++++++++++++++
  apps/web/src/sidebarProjectGrouping.ts             | 13 +++++++++++++
- 3 files changed, 44 insertions(+), 7 deletions(-)
+ 3 files changed, 38 insertions(+), 1 deletion(-)
 
 diff --git a/apps/web/src/components/chat/DraftHeroHeadline.tsx b/apps/web/src/components/chat/DraftHeroHeadline.tsx
-index 3664eeaf..d7b5e159 100644
+index 16cc823..8b4ca7b 100644
 --- a/apps/web/src/components/chat/DraftHeroHeadline.tsx
 +++ b/apps/web/src/components/chat/DraftHeroHeadline.tsx
-@@ -26,8 +26,10 @@ import {
+@@ -34,10 +34,12 @@ import {
  } from "@t3tools/client-runtime/state/project-grouping";
  import {
    buildSidebarProjectPickerEntries,
 +  filterProjectGroupsToSidebarScope,
    projectGroupsSpanEnvironments,
+   type SidebarProjectPickerEntry,
+   type SidebarProjectSnapshot,
  } from "~/sidebarProjectGrouping";
 +import { useUiStateStore } from "~/uiStateStore";
  import { useProjects } from "~/state/entities";
  import { useEnvironments, usePrimaryEnvironmentId } from "~/state/environments";
  import { ProjectEnvironmentBadge } from "../ProjectEnvironmentBadge";
-@@ -86,6 +88,7 @@ export function DraftHeroHeadline({
-   const [pickerQuery, setPickerQuery] = useState("");
-   const pickerFilter = useComboboxFilter();
-   const highlightedPickerValueRef = useRef<string | null>(null);
+@@ -100,12 +102,12 @@ export function DraftHeroHeadline({
+   const { scratchEnvironmentId, scratchWorkspaceRootFor, openScratchProject } = useScratchProject();
+   const openProjectDraft = useNewThreadHandler();
+   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
 +  const sidebarProjectScopeKeys = useUiStateStore((store) => store.sidebarProjectScopeKeys);
-   const { canPinProjectGroup, toggleProjectGroupPin } = useProjectPin();
  
    const environmentLabelById = new Map(
-@@ -102,13 +105,6 @@ export function DraftHeroHeadline({
-         ] as const,
-     ),
+     environments.map((environment) => [environment.environmentId, environment.label] as const),
    );
--  const projectPickerEntries = buildSidebarProjectPickerEntries({
--    groups: pickableProjectGroups(projectGroups),
--    preferredProjectRef: activeProjectRef,
--  });
--  const projectEntryByKey = new Map(
--    projectPickerEntries.map((entry) => [entry.group.projectKey, entry] as const),
--  );
-   const activeProjectGroup =
-     activeProjectRef === null
-       ? null
-@@ -118,6 +114,17 @@ export function DraftHeroHeadline({
+   const projectGroups = useSortedProjectGroups(environmentLabelById);
+-  const pickableGroups = pickableProjectGroups(projectGroups);
+   const showProjectEnvironments = projectGroupsSpanEnvironments(projectGroups);
+   const environmentMachineById = new Map(
+     environments.map(
+@@ -125,6 +127,11 @@ export function DraftHeroHeadline({
            ),
          ) ?? null);
    const activeProjectKey = activeProjectGroup?.projectKey ?? "";
-+  const projectPickerEntries = buildSidebarProjectPickerEntries({
-+    groups: filterProjectGroupsToSidebarScope(
-+      pickableProjectGroups(projectGroups),
-+      sidebarProjectScopeKeys,
-+      activeProjectKey,
-+    ),
-+    preferredProjectRef: activeProjectRef,
-+  });
-+  const projectEntryByKey = new Map(
-+    projectPickerEntries.map((entry) => [entry.group.projectKey, entry] as const),
++  const pickableGroups = filterProjectGroupsToSidebarScope(
++    pickableProjectGroups(projectGroups),
++    sidebarProjectScopeKeys,
++    activeProjectKey,
 +  );
    const hasResolvedProject = activeProjectTitle !== null;
-   const canChooseProject = projectPickerEntries.length > 0;
-   const shouldShowProjectMenu = canChooseProject;
+   const canChooseProject = pickableGroups.some((group) =>
+     group.memberProjects.some(isPickableProjectMember),
 diff --git a/apps/web/src/environmentGrouping.test.ts b/apps/web/src/environmentGrouping.test.ts
-index e202eb06..27924858 100644
+index e202eb0..2792485 100644
 --- a/apps/web/src/environmentGrouping.test.ts
 +++ b/apps/web/src/environmentGrouping.test.ts
 @@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
@@ -103,7 +91,7 @@ index e202eb06..27924858 100644
 +  });
 +});
 diff --git a/apps/web/src/sidebarProjectGrouping.ts b/apps/web/src/sidebarProjectGrouping.ts
-index 2e8a0946..115f6fc9 100644
+index 2e8a094..115f6fc 100644
 --- a/apps/web/src/sidebarProjectGrouping.ts
 +++ b/apps/web/src/sidebarProjectGrouping.ts
 @@ -217,6 +217,19 @@ export function buildSidebarProjectSnapshots(

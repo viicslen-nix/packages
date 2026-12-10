@@ -6,7 +6,7 @@
   # Named after llm-agents' wrapper argument: the t3code home-manager module `.override`s it.
   t3code-unwrapped ? null,
 }: let
-  version = "0.1.16-nightly.20261209.5967";
+  version = "0.1.16-nightly.20261210.6017";
 
   # Toolchain from llm-agents' nixpkgs, not ours: hosts override our nixpkgs, and the pnpmDeps hash depends on pnpm.
   stable = llm-agents.t3code.unwrapped.override {
@@ -25,7 +25,7 @@
     owner = "pingdotgg";
     repo = "t3code";
     tag = "v${version}";
-    hash = "sha256-dKUl01f7sGrwfk1N+5nwyDlPqvsDqAKiJWjo+L63nWE=";
+    hash = "sha256-VzOxrhg68Iq+b+mJCy3RKms20kRpjtWfe3fYI+leqlU=";
   };
 
   # A changed Cargo.lock surfaces as a cargo-vendor hash mismatch; set `cargoHash` here then.

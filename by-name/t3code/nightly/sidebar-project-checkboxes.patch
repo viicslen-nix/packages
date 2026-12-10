@@ -1,5 +1,5 @@
 diff --git a/apps/web/src/components/Sidebar.logic.test.ts b/apps/web/src/components/Sidebar.logic.test.ts
-index eb39e6e3..88319bd7 100644
+index c29c5bb..4c06315 100644
 --- a/apps/web/src/components/Sidebar.logic.test.ts
 +++ b/apps/web/src/components/Sidebar.logic.test.ts
 @@ -13,6 +13,7 @@ import {
@@ -10,7 +10,7 @@ index eb39e6e3..88319bd7 100644
    shouldCreateNewThreadInCurrentProject,
    resolveScopedNewThreadProjectRef,
    deleteSelectedThreadEntries,
-@@ -834,3 +835,17 @@ describe("resolveScopedNewThreadProjectRef", () => {
+@@ -1112,3 +1113,17 @@ describe("resolveScopedNewThreadProjectRef", () => {
      ).toBe(remote);
    });
  });
@@ -29,12 +29,12 @@ index eb39e6e3..88319bd7 100644
 +  });
 +});
 diff --git a/apps/web/src/components/Sidebar.logic.ts b/apps/web/src/components/Sidebar.logic.ts
-index 488d1639..19b0d6ec 100644
+index 77281df..1b8dc0d 100644
 --- a/apps/web/src/components/Sidebar.logic.ts
 +++ b/apps/web/src/components/Sidebar.logic.ts
-@@ -973,6 +973,18 @@ export function filterSidebarProjectScopeItems<TItem extends { readonly value: s
-   );
- }
+@@ -1222,6 +1222,18 @@ export function pullRequestMatchesSearchQuery(
+ 
+ export const ADD_PROJECT_SCOPE_ITEM_VALUE = "add-project";
  
 +// An empty scope shows every project. Hiding the last shown project is a no-op.
 +export function toggleSidebarProjectVisibility(
@@ -51,56 +51,56 @@ index 488d1639..19b0d6ec 100644
  interface SidebarProjectScopeMenuState {
    readonly open: boolean;
    readonly query: string;
-diff --git a/apps/web/src/components/Sidebar.tsx b/apps/web/src/components/Sidebar.tsx
-index 8377ced3..d4a816b9 100644
---- a/apps/web/src/components/Sidebar.tsx
-+++ b/apps/web/src/components/Sidebar.tsx
-@@ -212,6 +212,7 @@ import {
-   deleteSelectedThreadEntries,
-   ADD_PROJECT_SCOPE_ITEM_VALUE,
-   filterSidebarProjectScopeItems,
+diff --git a/apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx b/apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx
+index aaa9095..f0d4972 100644
+--- a/apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx
++++ b/apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx
+@@ -24,9 +24,14 @@ import { ProjectRowActions } from "../ProjectComboboxRow";
+ import { ProjectEnvironmentBadge } from "../ProjectEnvironmentBadge";
+ import { ProjectFavicon } from "../ProjectFavicon";
+ import { isProjectPinShortcut, ProjectPinButton } from "../ProjectPinButton";
+-import { ADD_PROJECT_SCOPE_ITEM_VALUE, reduceSidebarProjectScopeMenuState } from "../Sidebar.logic";
++import {
++  ADD_PROJECT_SCOPE_ITEM_VALUE,
++  reduceSidebarProjectScopeMenuState,
 +  toggleSidebarProjectVisibility,
-   isSidebarNestedLinkClick,
-   isTrailingDoubleClick,
-   orderItemsByPreferredIds,
-@@ -260,6 +261,7 @@ import { titleRegenerationToast } from "./threadTitleRegenerationToast";
- import { copyThreadReference } from "../lib/copyThreadReference";
- import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
- import { Button } from "./ui/button";
-+import { Checkbox } from "./ui/checkbox";
- import { isProjectPinShortcut, ProjectPinButton } from "./ProjectPinButton";
- import { blockConfirmationShortcut, isInsideKeybindingCapture } from "../shortcuts/dispatcher";
++} from "../Sidebar.logic";
+ import { useVirtualizedCombobox, VirtualizedComboboxList } from "../VirtualizedComboboxList";
+ import { Button } from "../ui/button";
++import { Checkbox } from "../ui/checkbox";
  import {
-@@ -3455,6 +3457,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
-                         const isSelected = project
-                           ? projectScopeKeys.includes(item.value)
-                           : projectScopeKeys.length === 0;
-+                        const isShown = projectScopeKeys.length === 0 || isSelected;
-                         return (
-                           <ComboboxItem
-                             key={item.value}
-@@ -3467,7 +3470,23 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
-                               if (project) handleProjectSettings(event, project);
-                             }}
-                           >
--                            <ProjectScopeRowIcon isSelected={isSelected}>
-+                            {project ? (
-+                              <Checkbox
-+                                checked={isShown}
-+                                aria-label={item.label}
-+                                onClick={(event) => event.stopPropagation()}
-+                                onCheckedChange={() =>
-+                                  setProjectScopeKeys(
-+                                    toggleSidebarProjectVisibility(
-+                                      projectScopeKeys,
-+                                      scopeGroups.map((group) => group.projectKey),
-+                                      item.value,
-+                                    ),
-+                                  )
-+                                }
-+                              />
-+                            ) : null}
-+                            <ProjectScopeRowIcon isSelected={!project && isSelected}>
-                               {project ? (
-                                 <ProjectFavicon
-                                   project={project}
+   Combobox,
+   ComboboxEmpty,
+@@ -363,6 +368,7 @@ export function SidebarProjectScopeMenu({
+             const isSelected = project
+               ? projectScopeKeySet.has(key)
+               : projectScopeKeys.length === 0;
++            const isShown = projectScopeKeys.length === 0 || isSelected;
+             return (
+               <ComboboxItem
+                 key={key}
+@@ -378,7 +384,23 @@ export function SidebarProjectScopeMenu({
+                   if (project) handleProjectSettings(event, project);
+                 }}
+               >
+-                <ProjectScopeRowIcon isSelected={isSelected}>
++                {project ? (
++                  <Checkbox
++                    checked={isShown}
++                    aria-label={label}
++                    onClick={(event) => event.stopPropagation()}
++                    onCheckedChange={() =>
++                      onSetProjectScopeKeys(
++                        toggleSidebarProjectVisibility(
++                          projectScopeKeys,
++                          scopeGroups.map((group) => group.projectKey),
++                          key,
++                        ),
++                      )
++                    }
++                  />
++                ) : null}
++                <ProjectScopeRowIcon isSelected={!project && isSelected}>
+                   {project ? (
+                     <ProjectFavicon
+                       project={project}
