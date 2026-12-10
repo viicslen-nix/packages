@@ -5,12 +5,12 @@
   makeDesktopItem,
 }: let
   pname = "github-copilot-desktop";
-  version = "1.6.2";
+  version = "1.7.0";
   executableName = "github-copilot";
 
   src = fetchurl {
     url = "https://github.com/github/app/releases/download/v${version}/GitHub-Copilot-linux-x64.AppImage";
-    hash = "sha256-0q9azgBWWrKvhl25PeXOp3xZEgCtXByBC1KN6icD2oo=";
+    hash = "sha256-F5FhC1TeDl2hPnP9NduTVVbvDW4l3MEDgmAFs/eKMRU=";
   };
 
   appimageContents = appimageTools.extract {inherit pname version src;};
