@@ -22,7 +22,7 @@ buildNpmPackage (finalAttrs: {
     cp ${./package-lock.json} package-lock.json
   '';
 
-  npmDepsHash = "sha256-VPHlONGA/a9Zxzs4P2IRAtUZsJc0AFPXiNHEnCQT06k=";
+  npmDepsHash = "sha256-ib05iVni6puKjfPX3R407A/74PsKfydEFuEf19nn98Y=";
 
   # `dist/` is prebuilt in the tarball; only better-sqlite3 has to compile, and
   # its bundled prebuild-install would otherwise fetch a binary from the net.
