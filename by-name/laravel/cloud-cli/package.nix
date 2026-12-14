@@ -8,11 +8,11 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "laravel-cloud-cli";
-  version = "0.8.8";
+  version = "0.8.11";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@laravel/cloud-cli/-/cloud-cli-${finalAttrs.version}.tgz";
-    hash = "sha256-VVae5W6PwQbWzFrP1oR4xLSyS+Wj6zKhY8NTQHPlQPY=";
+    hash = "sha256-TR/IRQHj3uMS7a4b+SduskjTg/8HMxsKz2S/JP8Jpns=";
   };
 
   # The registry tarball ships no lockfile; `just bump laravel.cloud-cli`
@@ -22,7 +22,7 @@ buildNpmPackage (finalAttrs: {
     cp ${./package-lock.json} package-lock.json
   '';
 
-  npmDepsHash = "sha256-bgMYTxUjdBobdz2kKNb/XwRQ54rBxCaXfJ8KRDBfFlk=";
+  npmDepsHash = "sha256-99X6lLjn4BwzD/wueRXk5jBfcMhtU15AXWM4kvLUHBY=";
 
   dontNpmBuild = true;
   npmFlags = ["--omit=dev" "--legacy-peer-deps"];

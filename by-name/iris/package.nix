@@ -6,19 +6,19 @@
 }:
 buildGoModule (finalAttrs: {
   pname = "iris";
-  version = "0.8.2";
+  version = "0.8.3";
 
   src = fetchFromGitHub {
     owner = "versenilvis";
     repo = "iris";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-blECo+iYiHZOWLt9eyS2EOPrq6e+/Owvy9uM1IMG6Xo=";
+    hash = "sha256-XzFcEpR1epvWu7Bjp3bKIftNuX+MXDRCzVZbjb5JqwM=";
   };
 
   subPackages = ["cmd/iris"];
 
   proxyVendor = true;
-  vendorHash = "sha256-huyTWK6ef42KY2zmFIQuFoeR8B8XKHE7OVfFnfefeCU=";
+  vendorHash = "sha256-J0d0QWF5tQvxXTVZv6hjNTlWabCswO7vAyiloYO4xLY=";
 
   # the suite shells out to bash/zsh/fish and pokes at $HOME
   doCheck = false;
