@@ -15,10 +15,10 @@ buildNpmPackage (finalAttrs: {
     hash = "sha256-VVae5W6PwQbWzFrP1oR4xLSyS+Wj6zKhY8NTQHPlQPY=";
   };
 
-  # The registry tarball ships no lockfile; `just bump laravel-cloud-cli`
+  # The registry tarball ships no lockfile; `just bump laravel.cloud-cli`
   # regenerates package-lock.json and npmDepsHash from the same stripped package.json.
   postPatch = ''
-    ${lib.getExe nodejs} ${../../builders/strip-package-json.js}
+    ${lib.getExe nodejs} ${../../../builders/strip-package-json.js}
     cp ${./package-lock.json} package-lock.json
   '';
 

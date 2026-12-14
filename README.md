@@ -40,12 +40,14 @@ a `package.nix` is one package (its sibling files are helpers); otherwise each
 | `open-code-review` | Open Code Review (`ocr`), with its `~/.opencodereview` moved to XDG config/data/state |
 | `github.{copilot-cli,copilot-desktop}` | GitHub Copilot CLI and desktop app |
 | `iris` | Inline CLI autocomplete overlay (bash, zsh, fish) |
-| `laravel-cloud-cli` | Laravel Cloud CLI (`cloud`), from npm (ships a generated `package-lock.json`) |
+| `laravel.cli` | Laravel CLI (`laravel`): creates PHP, Rust or Go apps, runs their console commands |
+| `laravel.cloud-cli` | Laravel Cloud CLI (`cloud`), from npm (ships a generated `package-lock.json`) |
+| `laravel.lsp` | Laravel language server (`laravel-lsp`) |
 | `kubernetes.krr` | Robusta KRR, with a vendored `prometrix` |
 | `nvim.{laravel-nvim,mcp-hub,neotest-pest,worktrees-nvim}` | Neovim plugins and `mcp-hub`, consumed by the nixvim subflake |
 | `openwiki` | Agent documentation CLI (ships a generated `package-lock.json`) |
 | `openwork` | OpenWork desktop app |
-| `php.{laravel-lsp,phpantom-lsp}` | PHP language servers |
+| `php.phpantom-lsp` | PHP language server |
 | `php.pun` | Pun PHP toolchain (`pun`, `punx`), the static musl release binary |
 | `pixelflasher` | Pixel phone flashing GUI |
 | `python.{browser-harness,cdp-use,fetch-use}` | browser-use's browser harness and its libraries |
@@ -120,7 +122,7 @@ nix flake check  # formatting + statix gates
   Vivaldi's apt index instead. Per-package flags go in a `nix-update-args`
   file beside its `package.nix`, one argument per line. Multi-platform `fetchurl` needs a second pass
   with `--system aarch64-linux`.
-- A `package-lock.json` beside a `package.nix` (`openwiki`, `laravel-cloud-cli`)
+- A `package-lock.json` beside a `package.nix` (`openwiki`, `laravel.cloud-cli`)
   is generated, not upstream: npm registry tarballs ship none, so `bump`
   regenerates it and `npmDepsHash` after nix-update (`npm_lock` in the script),
   from the `package.json` that `builders/strip-package-json.js` reduces.
