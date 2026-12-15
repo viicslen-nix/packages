@@ -122,8 +122,9 @@ idea in discussion #46425). `sidebar-project-checkboxes.patch` gives each row
 of the sidebar project filter a checkbox that hides or shows that project; it
 applies on top of the first. `hidden-projects.patch` (on top of both) adds a
 per-device "Hide on this device" switch in a project's settings: the project
-reads as archived in every picker and its threads leave the sidebar and
-palette, stored in the client's localStorage. Settings still lists it to unhide.
+reads as archived in every picker, its threads leave the sidebar and
+palette, and they raise no sound, toast or desktop notification; stored in the
+client's localStorage. Settings still lists it to unhide.
 
 ## `app-image`
 
