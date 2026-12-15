@@ -130,5 +130,5 @@ nix flake check  # formatting + statix gates
 
 </details>
 
-See [`builders/CONTEXT.md`](builders/CONTEXT.md) for why Vivaldi's
+See [`docs/context/builders.md`](docs/context/builders.md) for why Vivaldi's
 `libffmpeg` symlink must stay pointed at nixpkgs' codecs library.
