@@ -6,12 +6,14 @@
   # Named after llm-agents' wrapper argument: the t3code home-manager module `.override`s it.
   t3code-unwrapped ? null,
 }: let
-  version = "0.1.17-nightly.20261215.6253";
+  version = "0.1.17-nightly.20261216.6316";
 
   # Toolchain from llm-agents' nixpkgs, not ours: hosts override our nixpkgs, and the pnpmDeps hash depends on pnpm.
+  pnpm = llm-agents-pkgs.pnpm_12;
   stable = llm-agents.t3code.unwrapped.override {
     nodejs_24 = llm-agents-pkgs.nodejs_26;
-    pnpm_11 = llm-agents-pkgs.pnpm_12;
+    # Upstream `overrideAttrs` pnpm_11 onto an 11.x npm tarball; that src breaks the Rust-built pnpm 12, so ignore it.
+    pnpm_11 = pnpm // {overrideAttrs = _: pnpm;};
   };
 
   replaceOrThrow = what: from: to: s: let
@@ -25,7 +27,7 @@
     owner = "pingdotgg";
     repo = "t3code";
     tag = "v${version}";
-    hash = "sha256-HlxB0WVaB6FuQFr41Jmt/7i05itHoEVzkpVyZHbtvuI=";
+    hash = "sha256-n79b4kmrTj+5agb8e9ht7pnCjbSNxCsJgt7CMhjhBKM=";
   };
 
   # A changed Cargo.lock surfaces as a cargo-vendor hash mismatch; set `cargoHash` here then.
