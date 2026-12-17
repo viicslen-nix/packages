@@ -124,7 +124,11 @@ applies on top of the first. `hidden-projects.patch` (on top of both) adds a
 per-device "Hide on this device" switch in a project's settings: the project
 reads as archived in every picker, its threads leave the sidebar and
 palette, and they raise no sound, toast or desktop notification; stored in the
-client's localStorage. Settings still lists it to unhide.
+client's localStorage. Settings still lists it to unhide. Threads are matched
+through the group's `memberProjectRefs`, not by deriving each project row's
+key: grouping folds stale duplicate rows (same root, no repository identity)
+into the winner's key, and threads still on such a row — typically old pinned
+ones — slipped past a per-row match.
 
 ## `app-image`
 

@@ -179,7 +179,7 @@ index 9cdc0619..d6311f3e 100644
          <ProjectDefaultsSettings category="project" />
          <ProjectActionsSettings />
 diff --git a/apps/web/src/environmentGrouping.test.ts b/apps/web/src/environmentGrouping.test.ts
-index 62542ac4..64b889ca 100644
+index 62542ac4..f390596f 100644
 --- a/apps/web/src/environmentGrouping.test.ts
 +++ b/apps/web/src/environmentGrouping.test.ts
 @@ -1,10 +1,12 @@
@@ -195,13 +195,15 @@ index 62542ac4..64b889ca 100644
  } from "./sidebarProjectGrouping";
  import type { Project } from "./types";
  
-@@ -41,6 +43,30 @@ function makeProject(overrides: Partial<Project> = {}): Project {
+@@ -41,6 +43,32 @@ function makeProject(overrides: Partial<Project> = {}): Project {
    };
  }
  
 +describe("hidden projects", () => {
 +  it("archives a hidden group and hides each of its environments' projects", () => {
-+    const local = makeProject({ repositoryIdentity });
++    // Grouping folds this row into `local`; its threads must hide with it.
++    const stale = makeProject({ id: ProjectId.make("project-stale") });
++    const local = makeProject({ repositoryIdentity, updatedAt: "2026-01-02T00:00:00.000Z" });
 +    const remote = makeProject({
 +      id: ProjectId.make("project-remote"),
 +      environmentId: remoteEnvironmentId,
@@ -210,7 +212,7 @@ index 62542ac4..64b889ca 100644
 +    const other = makeProject({ id: ProjectId.make("other"), workspaceRoot: "/tmp/other" });
 +    const key = deriveLogicalProjectKeyFromSettings(local, defaultGroupingSettings);
 +    const groups = buildSidebarProjectSnapshots({
-+      projects: [local, remote, other],
++      projects: [stale, local, remote, other],
 +      settings: defaultGroupingSettings,
 +      hiddenProjectKeys: [key],
 +      primaryEnvironmentId,
@@ -218,8 +220,8 @@ index 62542ac4..64b889ca 100644
 +    });
 +    expect(groups.map((group) => group.archived)).toEqual([true, false]);
 +    expect([
-+      ...hiddenProjectRefKeys([local, remote, other], [key], defaultGroupingSettings),
-+    ]).toEqual(["env-primary:project-1", "env-remote:project-remote"]);
++      ...hiddenProjectRefKeys([stale, local, remote, other], [key], defaultGroupingSettings),
++    ]).toEqual(["env-primary:project-stale", "env-primary:project-1", "env-remote:project-remote"]);
 +  });
 +});
 +
@@ -368,21 +370,18 @@ index a850b77e..bdfc51cb 100644
          resolveEnvironmentLabel: () => null,
        },
 diff --git a/apps/web/src/sidebarProjectGrouping.ts b/apps/web/src/sidebarProjectGrouping.ts
-index 4c4bf427..f7f2f0c7 100644
+index 4c4bf427..fd9e1eb2 100644
 --- a/apps/web/src/sidebarProjectGrouping.ts
 +++ b/apps/web/src/sidebarProjectGrouping.ts
-@@ -3,8 +3,10 @@ import type {
+@@ -3,6 +3,7 @@ import type {
    ScopedProjectRef,
    SidebarProjectGroupingMode,
  } from "@t3tools/contracts";
-+import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
++import { scopedProjectKey } from "@t3tools/client-runtime/environment";
  import {
    buildProjectGroups,
-+  deriveLogicalProjectKeyFromSettings,
    derivePhysicalProjectKey,
-   isPickableProjectMember,
-   pickableProjectGroups,
-@@ -200,6 +202,8 @@ export function buildSidebarProjectSnapshots(
+@@ -200,6 +201,8 @@ export function buildSidebarProjectSnapshots(
      resolveEnvironmentLabel: (environmentId: EnvironmentId) => string | null;
      isDesktopLocalEnvironment?: (environmentId: EnvironmentId) => boolean;
      isWslEnvironment?: (environmentId: EnvironmentId) => boolean;
@@ -391,7 +390,7 @@ index 4c4bf427..f7f2f0c7 100644
    },
    resolve: MessageResolver = mSource,
  ): SidebarProjectSnapshot[] {
-@@ -261,11 +265,28 @@ export function buildSidebarProjectSnapshots(
+@@ -261,11 +264,27 @@ export function buildSidebarProjectSnapshots(
        memberProjectRefs: group.memberProjectRefs,
        remoteEnvironmentLabels,
        pinned: group.pinned,
@@ -408,12 +407,11 @@ index 4c4bf427..f7f2f0c7 100644
 +  settings: ProjectGroupingSettings,
 +): ReadonlySet<string> {
 +  if (hiddenProjectKeys.length === 0) return EMPTY_KEYS;
++  // Group refs, not per-row keys: a stale duplicate row takes its group's key only through grouping.
 +  return new Set(
-+    projects
-+      .filter((project) =>
-+        hiddenProjectKeys.includes(deriveLogicalProjectKeyFromSettings(project, settings)),
-+      )
-+      .map((project) => scopedProjectKey(scopeProjectRef(project.environmentId, project.id))),
++    buildProjectGroups({ projects, settings })
++      .filter((group) => hiddenProjectKeys.includes(group.key))
++      .flatMap((group) => group.memberProjectRefs.map(scopedProjectKey)),
 +  );
 +}
 +const EMPTY_KEYS: ReadonlySet<string> = new Set();
