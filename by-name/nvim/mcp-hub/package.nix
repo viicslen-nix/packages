@@ -7,16 +7,16 @@
 # Note: mcphub-nvim plugin comes from the flake input, not built here
 pkgs.buildNpmPackage rec {
   pname = "mcp-hub";
-  version = "4.2.1";
+  version = "5.0.0";
 
   src = fetchFromGitHub {
     owner = "ravitemer";
     repo = "mcp-hub";
     rev = "v${version}";
-    sha256 = "sha256-KakvXZf0vjdqzyT+LsAKHEr4GLICGXPmxl1hZ3tI7Yg=";
+    sha256 = "sha256-ICq43HO9BdjM1KFFvFy6s34TbRylZegn0scf8YIIHFs=";
   };
 
-  npmDepsHash = "sha256-nyenuxsKRAL0PU/UPSJsz8ftHIF+LBTGdygTqxti38g=";
+  npmDepsHash = "sha256-3ysQDhYfnRhb52aVDFyMG89XJMpV7ED5apd9RN4fdrg=";
 
   meta = with lib; {
     description = "MCP Hub CLI tool";
