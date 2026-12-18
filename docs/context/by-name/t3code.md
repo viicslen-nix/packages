@@ -128,7 +128,10 @@ client's localStorage. Settings still lists it to unhide. Threads are matched
 through the group's `memberProjectRefs`, not by deriving each project row's
 key: grouping folds stale duplicate rows (same root, no repository identity)
 into the winner's key, and threads still on such a row — typically old pinned
-ones — slipped past a per-row match.
+ones — slipped past a per-row match. Upstream's `uiStateStore` persists only
+the fields its subscriber copies into `pendingPreferences`, so
+`hiddenProjectKeys` needs its own branch there; without it a hide lasts until
+the app restarts.
 
 ## `app-image`
 
