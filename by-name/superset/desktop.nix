@@ -4,13 +4,13 @@
   appimageTools,
   makeDesktopItem,
 }: let
-  version = "2.0.20";
+  version = "2.0.21";
   pname = "superset";
   executableName = "superset-desktop";
 
   src = fetchurl {
     url = "https://github.com/superset-sh/superset/releases/download/desktop-v${version}/Superset-x86_64.AppImage";
-    hash = "sha256-1GMUyJqqoIrp+QtICPPLMzhuTUEyLGnvizwSkrY7cuc=";
+    hash = "sha256-ZiimJheFnNnSKcs82Zsbkv3/nMQpFBk4/Rm9P6NpKVM=";
   };
 
   appimageContents = appimageTools.extract {inherit pname version src;};
