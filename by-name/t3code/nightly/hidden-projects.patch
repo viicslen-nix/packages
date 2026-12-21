@@ -1,8 +1,8 @@
 diff --git a/apps/web/src/components/CommandPaletteLookups.ts b/apps/web/src/components/CommandPaletteLookups.ts
-index 539b2371d8..617705ea97 100644
+index 71542936f8..e5c416605b 100644
 --- a/apps/web/src/components/CommandPaletteLookups.ts
 +++ b/apps/web/src/components/CommandPaletteLookups.ts
-@@ -64,6 +64,7 @@ export function useSortedProjectGroups(environmentLabelById: ReadonlyMap<Environ
+@@ -121,6 +121,7 @@ export function useSortedProjectGroups(environmentLabelById: ReadonlyMap<Environ
    const resolve = useMessages();
    const projects = useProjects();
    const projectOrder = useUiStateStore((store) => store.projectOrder);
@@ -10,7 +10,7 @@ index 539b2371d8..617705ea97 100644
    const clientSettings = useClientSettings(selectCommandPaletteClientSettings);
    const ranks = useProjectSortRanks(clientSettings.sidebarProjectSortOrder, "all");
    const primaryEnvironmentId = usePrimaryEnvironmentId();
-@@ -84,6 +85,7 @@ export function useSortedProjectGroups(environmentLabelById: ReadonlyMap<Environ
+@@ -141,6 +142,7 @@ export function useSortedProjectGroups(environmentLabelById: ReadonlyMap<Environ
      {
        projects: clientSettings.sidebarProjectSortOrder === "manual" ? orderedProjects : projects,
        settings: projectGroupingSettings,
@@ -19,10 +19,10 @@ index 539b2371d8..617705ea97 100644
        resolveEnvironmentLabel: (environmentId) => environmentLabelById.get(environmentId) ?? null,
      },
 diff --git a/apps/web/src/components/Sidebar.tsx b/apps/web/src/components/Sidebar.tsx
-index 97ecbb49cc..5ceae725a8 100644
+index 17d771e777..618c093d8c 100644
 --- a/apps/web/src/components/Sidebar.tsx
 +++ b/apps/web/src/components/Sidebar.tsx
-@@ -1116,6 +1116,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+@@ -1138,6 +1138,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
    const projectGroupsRef = useRef(projectGroups);
    const persistedProjectScopeKeys = useUiStateStore((store) => store.sidebarProjectScopeKeys);
    const setPersistedProjectScopeKeys = useUiStateStore((store) => store.setSidebarProjectScopeKeys);
@@ -31,7 +31,7 @@ index 97ecbb49cc..5ceae725a8 100644
    const allProjectSnapshotsReady = useAllEnvironmentProjectSnapshotsReady();
    const allProjectConfigsReady = useAtomValue(environmentProjects.projectConfigsReadyAtom);
    // Hold dropped rows until server placement is confirmed; block another pickup from replacing the hold.
-@@ -1376,6 +1378,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+@@ -1432,6 +1434,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                    ]
                  : []),
                { id: "project-settings", label: gt`Project settings`, icon: "settings" },
@@ -39,7 +39,7 @@ index 97ecbb49cc..5ceae725a8 100644
              ],
              position,
              source,
-@@ -1396,6 +1399,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+@@ -1452,6 +1455,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
            case "project-settings":
              openProjectSettings(group);
              return;
@@ -49,7 +49,7 @@ index 97ecbb49cc..5ceae725a8 100644
          }
        })();
      },
-@@ -1451,7 +1457,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+@@ -1507,7 +1513,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
      folderGroups: boringSidebarEnabled
        ? scopedProjectGroups.length === 0
          ? // An archived project keeps a folder for its active threads, below the rest.
@@ -64,10 +64,10 @@ index 97ecbb49cc..5ceae725a8 100644
        : null,
      keepEmptyFolders: (group) =>
 diff --git a/apps/web/src/components/ThreadNotificationCoordinator.tsx b/apps/web/src/components/ThreadNotificationCoordinator.tsx
-index eb9805034a..4227c50bc6 100644
+index 284ef729ad..9de5c2ac5b 100644
 --- a/apps/web/src/components/ThreadNotificationCoordinator.tsx
 +++ b/apps/web/src/components/ThreadNotificationCoordinator.tsx
-@@ -49,6 +49,7 @@ import { toastManager } from "./ui/toast";
+@@ -50,6 +50,7 @@ import { toastManager } from "./ui/toast";
  import { selectProjectGroupingSettings } from "@t3tools/client-runtime/state/project-grouping";
  import {
    buildSidebarProjectSnapshots,
@@ -75,7 +75,7 @@ index eb9805034a..4227c50bc6 100644
    resolveSidebarProjectScope,
  } from "../sidebarProjectGrouping";
  import { useUiStateStore } from "../uiStateStore";
-@@ -91,8 +92,13 @@ export function startThreadNotifications(
+@@ -92,8 +93,13 @@ export function startThreadNotifications(
    const watched = new Map<EnvironmentId, WatchedEnvironment>();
    let notificationSequence = 0;
    let scopedProjectKeys: ReadonlySet<string> | null = null;
@@ -91,7 +91,7 @@ index eb9805034a..4227c50bc6 100644
  
    const visitedAtMs = (thread: EnvironmentThreadShell) =>
      thread.lastVisitedAt ? Date.parse(thread.lastVisitedAt) : Number.NEGATIVE_INFINITY;
-@@ -158,7 +164,7 @@ export function startThreadNotifications(
+@@ -159,7 +165,7 @@ export function startThreadNotifications(
        return (
          hidden.has(key) ||
          (live !== null && !live.has(key)) ||
@@ -100,7 +100,7 @@ index eb9805034a..4227c50bc6 100644
        );
      };
      closeToasts(shouldClose);
-@@ -502,9 +508,11 @@ export function startThreadNotifications(
+@@ -510,9 +516,11 @@ export function startThreadNotifications(
  
    const syncProjectScope = () => {
      const settings = selectProjectGroupingSettings(getClientSettings());
@@ -113,7 +113,7 @@ index eb9805034a..4227c50bc6 100644
          settings,
          groupScratchProjects: true,
          primaryEnvironmentId: registry.get(primaryEnvironmentIdAtom),
-@@ -514,14 +522,19 @@ export function startThreadNotifications(
+@@ -522,14 +530,19 @@ export function startThreadNotifications(
      );
      const scope = resolveSidebarProjectScope({
        groups,
@@ -136,10 +136,10 @@ index eb9805034a..4227c50bc6 100644
    const unsubscribeProjects = [
      registry.subscribe(environmentProjects.projectsAtom, syncProjectScope),
 diff --git a/apps/web/src/components/settings/ProjectSettingsPanel.tsx b/apps/web/src/components/settings/ProjectSettingsPanel.tsx
-index 9cdc06194e..d6311f3e60 100644
+index 8258f8b703..5ababda853 100644
 --- a/apps/web/src/components/settings/ProjectSettingsPanel.tsx
 +++ b/apps/web/src/components/settings/ProjectSettingsPanel.tsx
-@@ -65,6 +65,7 @@ import {
+@@ -63,6 +63,7 @@ import {
    scopeProjectSettingsGroup,
  } from "./ProjectSettingsPanel.logic";
  import { useSettingsProjectGroups } from "./useSettingsProjectGroups";
@@ -147,7 +147,7 @@ index 9cdc06194e..d6311f3e60 100644
  import { readUnloadedThreadCount } from "../../state/olderSettledShelf";
  import { appAtomRegistry } from "../../rpc/atomRegistry";
  import { environmentShell } from "../../state/shell";
-@@ -309,6 +310,10 @@ function ProjectDetail({
+@@ -307,6 +308,10 @@ function ProjectDetail({
        : undefined;
  
    const { updateProjectGroup, canOrganizeProjectGroup } = useProjectGroupUpdate();
@@ -158,7 +158,7 @@ index 9cdc06194e..d6311f3e60 100644
    const updateAllMembers = (
      input: ProjectGroupUpdate | ((member: SidebarProjectGroupMember) => ProjectGroupUpdate),
      failureTitle: string,
-@@ -710,6 +715,21 @@ function ProjectDetail({
+@@ -714,6 +719,21 @@ function ProjectDetail({
                />
              </>
            ) : null}
@@ -181,23 +181,25 @@ index 9cdc06194e..d6311f3e60 100644
          <ProjectDefaultsSettings category="project" />
          <ProjectActionsSettings />
 diff --git a/apps/web/src/environmentGrouping.test.ts b/apps/web/src/environmentGrouping.test.ts
-index 62542ac41e..f390596f69 100644
+index 30c3423e6d..064ef6b9b7 100644
 --- a/apps/web/src/environmentGrouping.test.ts
 +++ b/apps/web/src/environmentGrouping.test.ts
-@@ -1,10 +1,12 @@
+@@ -1,5 +1,6 @@
  import { EnvironmentId, ProjectId, ProviderInstanceId } from "@t3tools/contracts";
  import { describe, expect, it } from "vite-plus/test";
 +import { deriveLogicalProjectKeyFromSettings } from "@t3tools/client-runtime/state/project-grouping";
  import {
    buildPhysicalToLogicalProjectKeyMap,
    buildSidebarProjectPickerEntries,
-   buildSidebarProjectSnapshots,
+@@ -7,6 +8,7 @@ import {
+   filterSidebarProjectScopeKeysByEnvironment,
+   resolveSidebarProjectScope,
    filterProjectGroupsToSidebarScope,
 +  hiddenProjectRefKeys,
  } from "./sidebarProjectGrouping";
  import type { Project } from "./types";
  
-@@ -41,6 +43,32 @@ function makeProject(overrides: Partial<Project> = {}): Project {
+@@ -43,6 +45,32 @@ function makeProject(overrides: Partial<Project> = {}): Project {
    };
  }
  
@@ -231,10 +233,10 @@ index 62542ac41e..f390596f69 100644
    it("reuses a grouping index only for the same project snapshot and grouping inputs", () => {
      const projects = [
 diff --git a/apps/web/src/hooks/useHandleNewThread.ts b/apps/web/src/hooks/useHandleNewThread.ts
-index 76cb849483..3c7d4a928c 100644
+index 7ed8f46960..00cc3f05bb 100644
 --- a/apps/web/src/hooks/useHandleNewThread.ts
 +++ b/apps/web/src/hooks/useHandleNewThread.ts
-@@ -33,6 +33,7 @@ import {
+@@ -34,6 +34,7 @@ import {
    readProjects,
    readThreadShell,
    readThreadShells,
@@ -242,7 +244,7 @@ index 76cb849483..3c7d4a928c 100644
    useProjects,
    useQuietThreadShell,
  } from "../state/entities";
-@@ -501,8 +502,12 @@ export function useHandleNewThread() {
+@@ -503,8 +504,12 @@ export function useHandleNewThread() {
    const projects = useProjects();
    const handleNewThread = useNewThreadHandler();
    const groupingSettings = useClientSettings(selectProjectGroupingSettings);
@@ -257,19 +259,19 @@ index 76cb849483..3c7d4a928c 100644
      lastUsedProjectKey,
      defaultProjectFallbackReady,
 diff --git a/apps/web/src/hooks/useSidebarProjectGroups.ts b/apps/web/src/hooks/useSidebarProjectGroups.ts
-index 230499f2d5..9fc24dd380 100644
+index e71a289a97..beeadb179d 100644
 --- a/apps/web/src/hooks/useSidebarProjectGroups.ts
 +++ b/apps/web/src/hooks/useSidebarProjectGroups.ts
 @@ -168,6 +168,7 @@ export function sortLogicalProjectsByRanks<
- export function useSidebarProjectGroups() {
+ export function useSidebarProjectGroups(excludedEnvironmentIds?: ReadonlySet<EnvironmentId>) {
    const projects = useProjects();
    const projectOrder = useUiStateStore((store) => store.projectOrder);
 +  const hiddenProjectKeys = useUiStateStore((store) => store.hiddenProjectKeys);
    const sortOrder = useClientSettings((s) => s.sidebarProjectSortOrder);
    const ranks = useProjectSortRanks(sortOrder, "visible");
    const groupingSettings = useClientSettings(selectProjectGroupingSettings);
-@@ -191,6 +192,7 @@ export function useSidebarProjectGroups() {
-       projects: sortOrder === "manual" ? orderedProjects : projects,
+@@ -192,6 +193,7 @@ export function useSidebarProjectGroups(excludedEnvironmentIds?: ReadonlySet<Env
+       excludedEnvironmentIds,
        groupScratchProjects: true,
        settings: groupingSettings,
 +      hiddenProjectKeys,
@@ -277,7 +279,7 @@ index 230499f2d5..9fc24dd380 100644
        resolveEnvironmentLabel: (environmentId) => labels.get(environmentId) ?? null,
      },
 diff --git a/apps/web/src/routes/_chat.index.tsx b/apps/web/src/routes/_chat.index.tsx
-index 0750bbfe52..e8e5fb5731 100644
+index ecd60b112c..a0e5548aea 100644
 --- a/apps/web/src/routes/_chat.index.tsx
 +++ b/apps/web/src/routes/_chat.index.tsx
 @@ -1,7 +1,7 @@
@@ -305,21 +307,20 @@ index 0750bbfe52..e8e5fb5731 100644
    const bootstrapped = useAllEnvironmentShellsBootstrapped();
    const primary = usePrimaryEnvironment();
    const primaryHasSnapshot = useEnvironmentShellHasSnapshot(primary?.environmentId ?? null);
-@@ -70,7 +72,11 @@ function IndexDraftLanding() {
+@@ -70,7 +72,10 @@ function IndexDraftLanding() {
    const timedOut = useDeadlinePassed(waitingForPrimary ? deadline : null);
  
-   const recentProjects = sortScopedProjectsForSidebar(
--    projects.filter((project) => project.archivedAt == null),
-+    projects.filter(
+   const homeProject = pickHomeProject({
+-    projects,
++    projects: projects.filter(
 +      (project) =>
-+        project.archivedAt == null &&
 +        !hiddenProjects.has(scopedProjectKey(scopeProjectRef(project.environmentId, project.id))),
 +    ),
      threads,
-     "updated_at",
-   );
+     connectedEnvironmentIds: connected,
+     primary,
 diff --git a/apps/web/src/shortcuts/chatRouteCommands.ts b/apps/web/src/shortcuts/chatRouteCommands.ts
-index a850b77edc..bdfc51cb0e 100644
+index 5df9c4bddf..3d0cbd9d68 100644
 --- a/apps/web/src/shortcuts/chatRouteCommands.ts
 +++ b/apps/web/src/shortcuts/chatRouteCommands.ts
 @@ -1,4 +1,5 @@
@@ -345,7 +346,7 @@ index a850b77edc..bdfc51cb0e 100644
          useUiStateStore.getState().projectOrder,
          lastUsedProjectKey,
          appAtomRegistry.get(defaultProjectFallbackReadyAtom(lastUsedProjectKey)),
-@@ -105,12 +107,25 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): ()
+@@ -105,6 +107,18 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): ()
      };
    };
    // Grouped like the sidebar, so the shortcut and the New thread button agree.
@@ -361,10 +362,11 @@ index a850b77edc..bdfc51cb0e 100644
 +        !hidden.has(scopedProjectKey(scopeProjectRef(project.environmentId, project.id))),
 +    );
 +  };
-   const readProjectGroups = () =>
+   const readProjectGroups = (excludedEnvironmentIds: ReadonlySet<EnvironmentId>) =>
      buildSidebarProjectSnapshots(
        {
-         projects: readProjects(),
+@@ -112,6 +126,7 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): ()
+         excludedEnvironmentIds,
          groupScratchProjects: true,
          settings: selectProjectGroupingSettings(getClientSettings()),
 +        hiddenProjectKeys: useUiStateStore.getState().hiddenProjectKeys,
@@ -372,7 +374,7 @@ index a850b77edc..bdfc51cb0e 100644
          resolveEnvironmentLabel: () => null,
        },
 diff --git a/apps/web/src/sidebarProjectGrouping.ts b/apps/web/src/sidebarProjectGrouping.ts
-index 4c4bf427a0..fd9e1eb273 100644
+index d3da33faea..4daa2f5b39 100644
 --- a/apps/web/src/sidebarProjectGrouping.ts
 +++ b/apps/web/src/sidebarProjectGrouping.ts
 @@ -3,6 +3,7 @@ import type {
@@ -383,7 +385,7 @@ index 4c4bf427a0..fd9e1eb273 100644
  import {
    buildProjectGroups,
    derivePhysicalProjectKey,
-@@ -200,6 +201,8 @@ export function buildSidebarProjectSnapshots(
+@@ -222,6 +223,8 @@ export function buildSidebarProjectSnapshots(
      resolveEnvironmentLabel: (environmentId: EnvironmentId) => string | null;
      isDesktopLocalEnvironment?: (environmentId: EnvironmentId) => boolean;
      isWslEnvironment?: (environmentId: EnvironmentId) => boolean;
@@ -392,7 +394,7 @@ index 4c4bf427a0..fd9e1eb273 100644
    },
    resolve: MessageResolver = mSource,
  ): SidebarProjectSnapshot[] {
-@@ -261,11 +264,27 @@ export function buildSidebarProjectSnapshots(
+@@ -286,11 +289,27 @@ export function buildSidebarProjectSnapshots(
        memberProjectRefs: group.memberProjectRefs,
        remoteEnvironmentLabels,
        pinned: group.pinned,
@@ -422,13 +424,13 @@ index 4c4bf427a0..fd9e1eb273 100644
  // selection stays visible. A filter that matches nothing (none set, or a removed project) shows all.
  export function filterProjectGroupsToSidebarScope<T extends { readonly projectKey: string }>(
 diff --git a/apps/web/src/state/entities.ts b/apps/web/src/state/entities.ts
-index e2589e23b1..45adffa4c4 100644
+index dcfe1dfafc..5d352aa35d 100644
 --- a/apps/web/src/state/entities.ts
 +++ b/apps/web/src/state/entities.ts
-@@ -47,6 +47,11 @@ import { waitForAtomValue } from "./waitForAtomValue";
- import { translatableError } from "@t3tools/client-runtime/errors";
- import { hasAnyThreadSubagents } from "@t3tools/client-runtime/state/thread-subagents";
- import { quietThreadShellList } from "@t3tools/client-runtime/state/threads";
+@@ -51,6 +51,11 @@ import {
+   hasSettledDelegatedChild,
+ } from "@t3tools/client-runtime/state/thread-subagents";
+ import { quietThreadShellList, threadFamilyRead } from "@t3tools/client-runtime/state/threads";
 +import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
 +import { selectProjectGroupingSettings } from "@t3tools/client-runtime/state/project-grouping";
 +import { useClientSettings } from "../hooks/useSettings";
@@ -437,7 +439,7 @@ index e2589e23b1..45adffa4c4 100644
  
  const EMPTY_THREAD_REFS: ReadonlyArray<ScopedThreadRef> = Object.freeze([]);
  const EMPTY_VISIBLE_TURN_ITEMS: ReadonlyArray<OrchestrationV2ProjectedTurnItem> = Object.freeze([]);
-@@ -132,8 +137,29 @@ export function useHiddenThreadKeys(): ReadonlySet<string> {
+@@ -175,8 +180,29 @@ export function useHiddenThreadKeys(): ReadonlySet<string> {
  
  /** Thread shells minus those the tag filter hides, for lists that show threads to the user. */
  export function useVisibleThreadShells(enabled = true): ReadonlyArray<EnvironmentThreadShell> {
@@ -469,7 +471,7 @@ index e2589e23b1..45adffa4c4 100644
    );
  }
  
-@@ -227,10 +253,12 @@ export function useThreadIssueLinks(ref: ScopedThreadRef): ReadonlyArray<ThreadI
+@@ -270,10 +296,12 @@ export function useThreadIssueLinks(ref: ScopedThreadRef): ReadonlyArray<ThreadI
  
  /** Every thread shell, held through streaming ticks and recorded opens unless `live` is set. */
  export function useQuietThreadShells(live = false): ReadonlyArray<EnvironmentThreadShell> {
@@ -487,26 +489,26 @@ index e2589e23b1..45adffa4c4 100644
  }
  
 diff --git a/apps/web/src/uiStateStore.test.ts b/apps/web/src/uiStateStore.test.ts
-index e2ef45fa1b..a84413a79a 100644
+index fe580b305e..5376971688 100644
 --- a/apps/web/src/uiStateStore.test.ts
 +++ b/apps/web/src/uiStateStore.test.ts
-@@ -17,6 +17,7 @@ function makeUiState(overrides: Partial<UiState> = {}): UiState {
-     projectExpandedById: {},
+@@ -18,6 +18,7 @@ function makeUiState(overrides: Partial<UiState> = {}): UiState {
      projectOrder: [],
      sidebarProjectScopeKeys: [],
+     sidebarExcludedEnvironmentIds: [],
 +    hiddenProjectKeys: [],
      threadLastVisitedAtById: {},
      defaultAdvertisedEndpointKey: null,
      pullRequestMergeMethod: "merge",
-@@ -89,6 +90,7 @@ describe("parsePersistedState", () => {
-       },
+@@ -92,6 +93,7 @@ describe("parsePersistedState", () => {
        defaultAdvertisedEndpointKey: "desktop-core:lan:http",
        sidebarProjectScopeKeys: [],
+       sidebarExcludedEnvironmentIds: ["studio", "offline-host"],
 +      hiddenProjectKeys: [],
        pullRequestMergeMethod: "merge",
      });
    });
-@@ -127,6 +129,20 @@ describe("uiStateStore persistence", () => {
+@@ -130,6 +132,20 @@ describe("uiStateStore persistence", () => {
      vi.unstubAllGlobals();
    });
  
@@ -527,43 +529,43 @@ index e2ef45fa1b..a84413a79a 100644
    it("keeps another tab's preferences and visits when flushing local changes", async () => {
      const tab = Object.assign(new EventTarget(), { localStorage: localStorageStub });
      vi.stubGlobal("window", tab);
-@@ -188,6 +204,7 @@ describe("uiStateStore persistence", () => {
+@@ -192,6 +208,7 @@ describe("uiStateStore persistence", () => {
        },
        defaultAdvertisedEndpointKey: "desktop-core:lan:http",
        sidebarProjectScopeKeys: [],
 +      hiddenProjectKeys: [],
        sidebarProjectScopeKey: null,
+       sidebarExcludedEnvironmentIds: ["studio"],
        pullRequestMergeMethod: "merge",
-     });
 diff --git a/apps/web/src/uiStateStore.ts b/apps/web/src/uiStateStore.ts
-index 9373dad12e..315a5bb9e7 100644
+index 3c52d92ed0..593541da5a 100644
 --- a/apps/web/src/uiStateStore.ts
 +++ b/apps/web/src/uiStateStore.ts
-@@ -28,6 +28,7 @@ export interface PersistedUiState {
-   defaultAdvertisedEndpointKey?: string | null;
+@@ -30,6 +30,7 @@ export interface PersistedUiState {
    sidebarProjectScopeKey?: string | null;
    sidebarProjectScopeKeys?: string[];
+   sidebarExcludedEnvironmentIds?: string[];
 +  hiddenProjectKeys?: string[];
    pullRequestMergeMethod?: string;
  }
  
-@@ -35,6 +36,7 @@ export interface UiProjectState {
-   projectExpandedById: Record<string, boolean>;
+@@ -38,6 +39,7 @@ export interface UiProjectState {
    projectOrder: string[];
    sidebarProjectScopeKeys: string[];
+   sidebarExcludedEnvironmentIds: EnvironmentId[];
 +  hiddenProjectKeys: string[];
  }
  
  export interface UiThreadState {
-@@ -56,6 +58,7 @@ const initialState: UiState = {
-   projectExpandedById: {},
+@@ -60,6 +62,7 @@ const initialState: UiState = {
    projectOrder: [],
    sidebarProjectScopeKeys: [],
+   sidebarExcludedEnvironmentIds: [],
 +  hiddenProjectKeys: [],
    threadLastVisitedAtById: {},
    defaultAdvertisedEndpointKey: null,
    pullRequestMergeMethod: "merge",
-@@ -144,6 +147,7 @@ export function parsePersistedState(parsed: PersistedUiState): UiState {
+@@ -151,6 +154,7 @@ export function parsePersistedState(parsed: PersistedUiState): UiState {
      sidebarProjectScopeKeys: sanitizeStringArray(
        parsed.sidebarProjectScopeKeys ?? [parsed.sidebarProjectScopeKey],
      ),
@@ -571,7 +573,7 @@ index 9373dad12e..315a5bb9e7 100644
      pullRequestMergeMethod: isPullRequestMergeMethod(parsed.pullRequestMergeMethod)
        ? parsed.pullRequestMergeMethod
        : initialState.pullRequestMergeMethod,
-@@ -198,6 +202,7 @@ export function persistState(state: UiState): boolean {
+@@ -206,6 +210,7 @@ export function persistState(state: UiState): boolean {
            state.sidebarProjectScopeKeys.length === 1
              ? (state.sidebarProjectScopeKeys[0] ?? null)
              : null,
@@ -579,7 +581,7 @@ index 9373dad12e..315a5bb9e7 100644
          pullRequestMergeMethod: state.pullRequestMergeMethod,
        } satisfies PersistedUiState),
      );
-@@ -362,6 +367,7 @@ interface UiStateStore extends UiState {
+@@ -370,6 +375,7 @@ interface UiStateStore extends UiState {
    markThreadUnread: (threadId: string, latestTurnCompletedAt: string | null | undefined) => void;
    setDefaultAdvertisedEndpointKey: (key: string | null) => void;
    setSidebarProjectScopeKeys: (projectKeys: readonly string[]) => void;
@@ -587,7 +589,7 @@ index 9373dad12e..315a5bb9e7 100644
    setPullRequestMergeMethod: (method: PullRequestMergeMethod) => void;
    setProjectExpanded: (projectIds: string | readonly string[], expanded: boolean) => void;
    reorderProjects: (groups: readonly ProjectOrderGroup[], from: number, to: number) => void;
-@@ -418,6 +424,17 @@ export const useUiStateStore = create<UiStateStore>((set) => ({
+@@ -426,6 +432,17 @@ export const useUiStateStore = create<UiStateStore>((set) => ({
      set((state) => setDefaultAdvertisedEndpointKey(state, key)),
    setSidebarProjectScopeKeys: (projectKeys) =>
      set((state) => setSidebarProjectScopeKeys(state, projectKeys)),
@@ -605,7 +607,7 @@ index 9373dad12e..315a5bb9e7 100644
    setPullRequestMergeMethod: (method) => set((state) => setPullRequestMergeMethod(state, method)),
    setProjectExpanded: (projectIds, expanded) =>
      set((state) => setProjectExpanded(state, projectIds, expanded)),
-@@ -437,6 +454,9 @@ useUiStateStore.subscribe((state, previous) => {
+@@ -448,6 +465,9 @@ useUiStateStore.subscribe((state, previous) => {
    if (state.sidebarProjectScopeKeys !== previous.sidebarProjectScopeKeys) {
      pendingPreferences.sidebarProjectScopeKeys = state.sidebarProjectScopeKeys;
    }

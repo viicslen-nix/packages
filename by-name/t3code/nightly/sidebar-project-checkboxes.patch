@@ -1,5 +1,5 @@
 diff --git a/apps/web/src/components/Sidebar.logic.test.ts b/apps/web/src/components/Sidebar.logic.test.ts
-index c29c5bb..4c06315 100644
+index 7f4cf4edc0..047fda8c8c 100644
 --- a/apps/web/src/components/Sidebar.logic.test.ts
 +++ b/apps/web/src/components/Sidebar.logic.test.ts
 @@ -13,6 +13,7 @@ import {
@@ -10,8 +10,8 @@ index c29c5bb..4c06315 100644
    shouldCreateNewThreadInCurrentProject,
    resolveScopedNewThreadProjectRef,
    deleteSelectedThreadEntries,
-@@ -1112,3 +1113,17 @@ describe("resolveScopedNewThreadProjectRef", () => {
-     ).toBe(remote);
+@@ -1138,3 +1139,17 @@ describe("applySidebarThreadDrop", () => {
+     ).toEqual(["b1", "a2"]);
    });
  });
 +
@@ -29,10 +29,10 @@ index c29c5bb..4c06315 100644
 +  });
 +});
 diff --git a/apps/web/src/components/Sidebar.logic.ts b/apps/web/src/components/Sidebar.logic.ts
-index 77281df..1b8dc0d 100644
+index c85e0d1664..7fb5ef1991 100644
 --- a/apps/web/src/components/Sidebar.logic.ts
 +++ b/apps/web/src/components/Sidebar.logic.ts
-@@ -1222,6 +1222,18 @@ export function pullRequestMatchesSearchQuery(
+@@ -1234,6 +1234,18 @@ export function pullRequestMatchesSearchQuery(
  
  export const ADD_PROJECT_SCOPE_ITEM_VALUE = "add-project";
  
@@ -52,10 +52,10 @@ index 77281df..1b8dc0d 100644
    readonly open: boolean;
    readonly query: string;
 diff --git a/apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx b/apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx
-index aaa9095..f0d4972 100644
+index 6be509392d..679ea5c262 100644
 --- a/apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx
 +++ b/apps/web/src/components/sidebar/SidebarProjectScopeMenu.tsx
-@@ -24,9 +24,14 @@ import { ProjectRowActions } from "../ProjectComboboxRow";
+@@ -26,9 +26,14 @@ import { ProjectRowActions } from "../ProjectComboboxRow";
  import { ProjectEnvironmentBadge } from "../ProjectEnvironmentBadge";
  import { ProjectFavicon } from "../ProjectFavicon";
  import { isProjectPinShortcut, ProjectPinButton } from "../ProjectPinButton";
@@ -71,7 +71,7 @@ index aaa9095..f0d4972 100644
  import {
    Combobox,
    ComboboxEmpty,
-@@ -363,6 +368,7 @@ export function SidebarProjectScopeMenu({
+@@ -401,6 +406,7 @@ export function SidebarProjectScopeMenu({
              const isSelected = project
                ? projectScopeKeySet.has(key)
                : projectScopeKeys.length === 0;
@@ -79,7 +79,7 @@ index aaa9095..f0d4972 100644
              return (
                <ComboboxItem
                  key={key}
-@@ -378,7 +384,23 @@ export function SidebarProjectScopeMenu({
+@@ -416,7 +422,23 @@ export function SidebarProjectScopeMenu({
                    if (project) handleProjectSettings(event, project);
                  }}
                >
