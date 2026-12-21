@@ -8,11 +8,11 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "openwiki";
-  version = "0.10.0";
+  version = "0.11.0";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/openwiki/-/openwiki-${finalAttrs.version}.tgz";
-    hash = "sha256-Ab3h+YQCc5jDZpcACvyJy0EWPKgDgoX3tOYCSdLo2vE=";
+    hash = "sha256-Gr9T6ILW0JovUUsI2KJNmYnx2K/4Qb+pIDHPQxQuNGU=";
   };
 
   # The registry tarball ships no lockfile; `just bump openwiki` regenerates
@@ -20,9 +20,11 @@ buildNpmPackage (finalAttrs: {
   postPatch = ''
     ${lib.getExe nodejs} ${../../builders/strip-package-json.js}
     cp ${./package-lock.json} package-lock.json
+    # npm and fetchNpmDeps both prefer a shipped shrinkwrap over package-lock.json
+    rm -f npm-shrinkwrap.json
   '';
 
-  npmDepsHash = "sha256-dCqWVtkg4eNfMVgQKrnDESKxqs9nCMTIKR+3WjsKHyY=";
+  npmDepsHash = "sha256-DsaksN3u+QjgcqXQb/S/sAeSWOqjHb/sX0RXM0x5txk=";
 
   # `dist/` is prebuilt in the tarball; only better-sqlite3 has to compile, and
   # its bundled prebuild-install would otherwise fetch a binary from the net.
