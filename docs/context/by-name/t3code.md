@@ -132,6 +132,12 @@ ones — slipped past a per-row match. Upstream's `uiStateStore` persists only
 the fields its subscriber copies into `pendingPreferences`, so
 `hiddenProjectKeys` needs its own branch there; without it a hide lasts until
 the app restarts.
+`load-balance-often-offline.patch` (independent of the others) makes load
+balancing ignore `alwaysOn`. Upstream marks a machine that was up less than 22
+hours on two of the last three days as often offline, and then any always-on
+machine wins over it whatever the preferences and load; there is no setting. A
+weekend of downtime kept new threads on the PC. The choice runs in the client,
+so only the machine showing the UI needs the patch.
 
 ## `app-image`
 

@@ -65,6 +65,7 @@
         ./draft-picker-sidebar-filter.patch
         ./sidebar-project-checkboxes.patch
         ./hidden-projects.patch
+        ./load-balance-often-offline.patch
       ];
 
     # Without --force pnpm fetches host-platform optional deps only (1.3 GB -> 344 MB); the hash is per-system.

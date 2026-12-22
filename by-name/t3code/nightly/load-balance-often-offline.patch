@@ -1,0 +1,56 @@
+diff --git a/packages/client-runtime/src/load-balancing.ts b/packages/client-runtime/src/load-balancing.ts
+index fde5aaf..0b7dff9 100644
+--- a/packages/client-runtime/src/load-balancing.ts
++++ b/packages/client-runtime/src/load-balancing.ts
+@@ -8,16 +8,14 @@ export function chooseLoadBalancedEnvironment(
+     /** Client receipt time avoids comparing clocks on different machines. */
+     receivedAt?: number;
+     weight: number;
+-    /** The environment descriptor's `alwaysOn`. */
++    /** The environment descriptor's `alwaysOn`. Does not affect the choice. */
+     alwaysOn?: boolean | undefined;
+   }>,
+   now: number,
+ ): string | null {
+   let selected: string | null = null;
+   let bestScore = 0;
+-  // A machine that is often offline can leave in the middle of the work it is given.
+-  let selectedStays = false;
+-  for (const { environmentId, resources, receivedAt, weight, alwaysOn } of candidates) {
++  for (const { environmentId, resources, receivedAt, weight } of candidates) {
+     const sampledAt = receivedAt ?? resources?.sampledAt ?? 0;
+     if (
+       !resources ||
+@@ -35,11 +33,9 @@ export function chooseLoadBalancedEnvironment(
+     const memoryAvailable = resources.availableMemoryBytes / resources.totalMemoryBytes;
+     if (memoryAvailable <= 0.05) continue;
+     const score = weight * resources.cpuCount * (1 - resources.cpuUtilization) * memoryAvailable;
+-    const stays = alwaysOn !== false;
+-    if (stays === selectedStays ? score > bestScore : stays) {
++    if (score > bestScore) {
+       selected = environmentId;
+       bestScore = score;
+-      selectedStays = stays;
+     }
+   }
+   return selected;
+diff --git a/packages/client-runtime/src/state/projectGrouping.test.ts b/packages/client-runtime/src/state/projectGrouping.test.ts
+index 1684a38..55084b2 100644
+--- a/packages/client-runtime/src/state/projectGrouping.test.ts
++++ b/packages/client-runtime/src/state/projectGrouping.test.ts
+@@ -44,6 +44,15 @@ describe("load balancing shared project machines", () => {
+     expect(chooseLoadBalancedEnvironment(candidates.slice(0, 2), now)).toBe("idle");
+   });
+ 
++  it("ranks a connected machine that is often offline like any other", () => {
++    const candidates = [
++      { environmentId: "always-on", resources, weight: 25, alwaysOn: true },
++      { environmentId: "often-offline", resources, weight: 100, alwaysOn: false },
++    ];
++    expect(chooseLoadBalancedEnvironment(candidates, now)).toBe("often-offline");
++    expect(chooseLoadBalancedEnvironment(candidates.toReversed(), now)).toBe("often-offline");
++  });
++
+   it("rejects stale, unknown, excluded and saturated machines", () => {
+     expect(
+       chooseLoadBalancedEnvironment(
