@@ -5,11 +5,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "pun";
-  version = "0.4.12";
+  version = "0.5.1";
 
   src = fetchurl {
     url = "https://github.com/shipfastlabs/pun/releases/download/v${finalAttrs.version}/punphp-x86_64-unknown-linux-musl.tar.gz";
-    hash = "sha256-V+Irihybrvr9s8WXG4IaG88cWhIAUG8jS/5SysdSaAs=";
+    hash = "sha256-lY+0dEGO3wAtaFgvzz7lH/cPrZgK960icEHrbLLK/r8=";
   };
 
   installPhase = ''

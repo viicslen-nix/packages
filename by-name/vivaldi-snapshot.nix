@@ -5,7 +5,7 @@
   proprietaryCodecs ? false,
   enableWidevine ? false,
 }: let
-  version = "8.4.4254.33";
+  version = "8.4.4255.6";
 in
   (callPackage ../builders/vivaldi.nix {
     channel = "snapshot";
@@ -16,6 +16,6 @@ in
 
     src = fetchurl {
       url = "https://downloads.vivaldi.com/snapshot/vivaldi-snapshot_${version}-1_amd64.deb";
-      hash = "sha256-Q7OQ66zj1uioTU1ueyt+stb3AsGMrb5lEuJ0ahy7InI=";
+      hash = "sha256-4TZ354KJniXC7P7y686xP24xp/qlxlrkJxbGeKrQxkY=";
     };
   })

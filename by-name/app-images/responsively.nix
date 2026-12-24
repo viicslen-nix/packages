@@ -6,12 +6,12 @@
   copyDesktopItems,
   ...
 }: let
-  version = "2.0.0";
+  version = "2.0.1";
   pname = "responsively";
 
   src = fetchurl {
     url = "https://github.com/responsively-org/responsively-app-releases/releases/download/v${version}/ResponsivelyApp-${version}.AppImage";
-    hash = "sha256-aamUmaOJL3lckO4fueZg89fJwDgRd8fLYSz35/9tFW8=";
+    hash = "sha256-pH2oPQ7Afdv0nhKp/Vwsu4s2XqawDiclZfdvgOgVH1A=";
   };
 
   appimageContents = appimageTools.extract {inherit pname version src;};

@@ -5,7 +5,7 @@
 }:
 python3Packages.buildPythonApplication rec {
   pname = "orcaslicer-mcp";
-  version = "0.1.29";
+  version = "0.1.33";
   pyproject = true;
 
   # GitHub, not PyPI: the sdist leaves out skills/, which passthru.skill exposes.
@@ -13,7 +13,7 @@ python3Packages.buildPythonApplication rec {
     owner = "MaxEllis";
     repo = "orcaslicer-mcp";
     tag = "v${version}";
-    hash = "sha256-9JMiwfHlCxgvEKpkiN1kLNUCjTT9ZVvJcQjtzgQDK4c=";
+    hash = "sha256-oJCmZDrsqwVyYN6r5N6BD4wRcVztmll2RcOS8jXbXEI=";
   };
 
   build-system = [python3Packages.hatchling];
