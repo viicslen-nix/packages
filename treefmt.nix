@@ -4,7 +4,10 @@
     deadnix.enable = true;
     statix.enable = true;
     alejandra.enable = true;
-    shfmt.enable = true;
+    shfmt = {
+      enable = true;
+      indent_size = 4;
+    };
   };
   settings.formatter = {
     # Lower runs first: the linters rewrite code, so alejandra must format after them.
