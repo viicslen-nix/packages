@@ -5,15 +5,14 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "awesome-vivaldi";
-  # rev-pinned: upstream tags rarely, so `just bump awesome-vivaldi --version <x>`
-  version = "0-unstable-2026-08-11";
+  version = "0-unstable-2026-12-21";
 
   # the repo is ~750M of docs, themes and reverse-engineering dumps; take the modpack only
   src = fetchFromGitHub {
     owner = "PaRr0tBoY";
     repo = "Awesome-Vivaldi";
-    rev = "c9d49e2e5a7976d99524775250de62440956f698";
-    hash = "sha256-GjfkT4Y824XqS++ncVemogrsSOsFpUv3a+XdwklTazo=";
+    rev = "6ae859680e58fb74acb5fa22d72639ccd24455fd";
+    hash = "sha256-7Pn5nxNPOQ66vgFfs8pLZ6Fpl2iVpd+PDsidIKddeXg=";
     sparseCheckout = [
       "Vivaldi8.0Stable/CSS"
       "Vivaldi8.0Stable/Javascripts"
