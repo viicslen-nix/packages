@@ -30,7 +30,7 @@ The attr is the path under `by-name/` with `/` as `.`. A directory with a
 | **Browsers & mail** | `vivaldi-stable`, `vivaldi-snapshot`, `awesome-vivaldi` (mods), `betterbird`, `flectar-mail.{app-image,native}` |
 | **AI & agents** | `ccstatusline`, `coderabbit`, `open-code-review`, `openwiki`, `openwork`, `github.{copilot-cli,copilot-desktop}`, `t3code.{app-image,nightly}`, `superset.{cli,desktop}`, `python.{browser-harness,cdp-use,fetch-use,jev-ultrafast,mempalace,orcaslicer-mcp}` |
 | **PHP & Laravel** | `laravel.{cli,cloud-cli,lsp}`, `php.{phpantom-lsp,pun}` |
-| **Neovim** | `nvim.{laravel-nvim,mcp-hub,neotest-pest,worktrees-nvim}`, used by the nixvim subflake |
+| **Neovim** | `nvim.{laravel-nvim,mcp-hub,neotest-pest,tabnv-nvim,worktrees-nvim}`, used by the nixvim subflake |
 | **Dev tools** | `blacksmith`, `iris`, `kubernetes.krr` |
 | **System** | `refind-plus`, `pixelflasher`, `app-images.{responsively,vial}`, `scripts.{git-carve-submodule,system-install,system-upgrade}` |
 
