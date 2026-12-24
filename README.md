@@ -67,7 +67,9 @@ Each bump prints one line; the full log is in
 
 - `git add` a new file: the flake is read through git.
 - Write `tag = "v${version}"`, never a literal rev, or nix-update moves
-  `version` and keeps the old source.
+  `version` and keeps the old source. The exception is a package pinned to a
+  commit: give it a `<base>-unstable-<date>` version and `bump` moves the rev
+  to the default branch's newest commit.
 - Keep `version` and `src` in the package's own file: nix-update edits the
   file where `src` is defined (the Vivaldi channels, over
   [`builders/vivaldi.nix`](builders/vivaldi.nix)).

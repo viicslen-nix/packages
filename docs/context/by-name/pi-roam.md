@@ -19,9 +19,11 @@ nixpkgs was at 26.14.0.
 ## Bumping
 
 nix-update cannot: there is no forge and the Node file name carries a hash
-suffix. Read the manifest, then copy `build`, the three file names and their
-`sha256` into `package.nix` (the manifest's hashes are hex, which `fetchurl`
-takes as `sha256`). Upstream drops superseded builds, so a stale pin 404s.
+suffix. So `manifest.json` is upstream's manifest, `package.nix` reads every
+file name and `sha256` from it, and `just bump pi-roam` replaces that one file.
+The bump refuses a manifest whose `format` is not 2, the layout `package.nix`
+reads. Upstream drops superseded builds, so a stale pin 404s and an older
+version cannot be asked for.
 
 Only the host's own pi-env is fetched; the installer fetches every system's,
 which Pi Roam uses to put its daemon on a remote machine of another system.

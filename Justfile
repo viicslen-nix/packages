@@ -8,7 +8,7 @@ packages:
 
 # Compare each package against the latest version upstream (GitHub releases,
 # npm, PyPI, or the vendor's own endpoint)
-# Read-only: no downloads, no file edits — feed the results to `just bump <attr>`
+# Read-only: no file edits — feed the results to `just bump <attr>`
 outdated:
   @./scripts/packages.sh outdated
 

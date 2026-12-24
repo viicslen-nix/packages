@@ -38,6 +38,20 @@ attr_of() {
     echo "${a//\//.}"
 }
 
+# attr_of, reversed
+file_of() {
+    local path=by-name/${1//.//}
+    if [[ -f $path/package.nix ]]; then echo "$path/package.nix"; else echo "$path.nix"; fi
+}
+
+# first `<name> = "…"` in a package file
+field() { sed -n "s/.*\b$1 = \"\([^\"]*\)\".*/\1/p" "$2" | head -1; }
+
+current_version() {
+    local manifest=${1%/*}/manifest.json
+    if [[ -f $manifest ]]; then jq -r .piEnv "$manifest"; else field version "$1"; fi
+}
+
 # every package file, one per attr (a dir with package.nix owns the whole dir)
 package_files() {
     local f d
@@ -61,6 +75,14 @@ latest_other() {
             vivaldi_latest "${attr#vivaldi-}"
             return
             ;;
+        blacksmith)
+            blacksmith_latest "$f"
+            return
+            ;;
+        pi-roam)
+            pi_roam_manifest | jq -r .piEnv
+            return
+            ;;
     esac
     name=$(sed -n 's|.*registry\.npmjs\.org/\(.*\)/-/.*|\1|p' "$f" | head -1)
     if [[ -n $name ]]; then
@@ -78,22 +100,29 @@ latest_other() {
     fi
 }
 
-# Read-only: no downloads, no file edits — feed the results to `bump <attr>`
+# Read-only: no file edits — feed the results to `bump <attr>`
 outdated() {
-    local f attr owner repo current tag prefix channel latest mark other=()
+    local f attr owner repo current rev tag prefix channel latest mark other=()
     printf '%-24s %-14s %-14s\n' ATTR CURRENT LATEST
     while read -r f; do
         attr=$(attr_of "$f")
 
-        owner=$(sed -n 's/.*owner = "\([^"]*\)".*/\1/p' "$f" | head -1)
-        repo=$(sed -n 's/.*repo = "\([^"]*\)".*/\1/p' "$f" | head -1)
+        owner=$(field owner "$f")
+        repo=$(field repo "$f")
         if [[ -z $owner || -z $repo ]]; then
             read -r owner repo < <(sed -n 's|.*github\.com/\([^/"]*\)/\([^/"]*\)/releases/download.*|\1 \2|p' "$f" | head -1) || true
         fi
-        current=$(sed -n 's/.*version = "\([^"]*\)".*/\1/p' "$f" | head -1)
+        current=$(current_version "$f")
+        rev=''
 
         if [[ $attr == t3code.nightly ]]; then
             latest=$(nightly_or_stable "$owner/$repo") || latest='?'
+        elif [[ $current == *-unstable-* ]]; then
+            if read -r rev latest < <(newest_commit "$owner/$repo"); then
+                latest=${current%-unstable-*}-unstable-$latest
+            else
+                latest='?'
+            fi
         elif [[ -z $owner || -z $repo ]]; then
             latest=$(latest_other "$f" "$attr") || latest=''
             if [[ -z $latest ]]; then
@@ -125,9 +154,11 @@ outdated() {
             [[ $latest == "${current%%-*}" || $(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -1) == "$latest" ]]; then
             mark='  <- update'
         fi
+        # a rev pin is behind whenever the branch moved, even within the same day
+        if [[ -n $rev ]] && ! grep -q "$rev" "$f"; then mark='  <- update'; fi
         printf '%-24s %-14s %-14s%s\n' "$attr" "$current" "$latest" "$mark"
     done < <(package_files ! -path 'by-name/scripts/*')
-    # ponytail: '-' means the repo publishes no matching release (rev-pinned or tagless)
+    # ponytail: '-' means the repo publishes no matching release (tagless)
     [[ ${#other[@]} -eq 0 ]] || printf 'no upstream resolver: %s\n' "${other[*]}"
 }
 
@@ -137,6 +168,84 @@ vivaldi_latest() {
     curl -fsSL https://repo.vivaldi.com/stable/deb/dists/stable/main/binary-amd64/Packages |
         awk -v p="vivaldi-$1" '$1=="Package:"{c=$2} $1=="Version:" && c==p {sub(/-[0-9]+$/,"",$2); print $2}' |
         sort -V | tail -1
+}
+
+# "<sha> <date>" of the default branch's newest commit, or its newest up to a given day
+newest_commit() {
+    gh api "repos/$1/commits?per_page=1${2:+&until=$2T23:59:59Z}" \
+        --jq '.[0] | select(.sha) | "\(.sha) \(.commit.committer.date[:10])"' 2>/dev/null
+}
+
+# Move a `<base>-unstable-<date>` package to a newer commit. nix-update's own
+# `--version branch` would replace the base version, so it only refreshes the hash.
+bump_rev() {
+    local attr=$1 file=$2 version=$3 old rev date='' backup
+    shift 3
+    old=$(field version "$file")
+    [[ -z $version ]] || date=${version##*-unstable-}
+    read -r rev date < <(newest_commit "$(field owner "$file")/$(field repo "$file")" "$date") ||
+        { echo "$attr: no commit found" >&2 && return 1; }
+    version=${version:-$old}
+    version=${version%-unstable-*}-unstable-$date
+    backup=$(mktemp)
+    cp "$file" "$backup"
+    sed -i "s/version = \"$old\"/version = \"$version\"/; s/rev = \"[0-9a-f]\{40\}\"/rev = \"$rev\"/" "$file"
+    # a new rev beside the old hash still builds, from the old source
+    if ! nix run nixpkgs#nix-update -- --flake "$attr" --version skip "$@"; then
+        cat "$backup" >"$file"
+        rm -f "$backup"
+        return 1
+    fi
+    rm -f "$backup"
+}
+
+blacksmith_url=https://clireleases.blacksmith.sh/cli
+
+# hex sha256 of a release (`latest` or `v<x.y.z>`) for amd64 or arm64
+blacksmith_sum() {
+    curl -fsSL "$blacksmith_url/$1/linux/$2/blacksmith.sha256" | grep -oE '^[0-9a-f]{64}'
+}
+
+# Upstream names no current version, only a `latest` channel: once its checksum
+# leaves the pinned release's, read the version out of the binary.
+blacksmith_latest() {
+    local current latest pinned
+    current=$(field version "$1")
+    latest=$(blacksmith_sum latest amd64) || return
+    pinned=$(blacksmith_sum "v$current" amd64) || pinned=''
+    if [[ $latest == "$pinned" ]]; then
+        echo "$current"
+    else
+        curl -fsSL "$blacksmith_url/latest/linux/amd64/blacksmith" |
+            grep -aoE 'main\.version=[0-9]+(\.[0-9]+)+' | sort -u | sed 's/.*=//'
+    fi
+}
+
+bump_blacksmith() {
+    local file=$1 version=$2 arch sum hash edits=()
+    [[ -n $version ]] || version=$(blacksmith_latest "$file")
+    [[ $version =~ ^[0-9.]+$ ]] || { echo "blacksmith: no version found" >&2 && return 1; }
+    for arch in amd64 arm64; do
+        sum=$(blacksmith_sum "v$version" "$arch") || { echo "blacksmith: no $arch checksum for $version" >&2 && return 1; }
+        hash=$(nix hash convert --hash-algo sha256 --to sri "$sum") || return
+        edits+=(-e "\\|/linux/$arch/|{n;s|hash = \"[^\"]*\"|hash = \"$hash\"|}")
+    done
+    sed -i -e "s/version = \"[^\"]*\"/version = \"$version\"/" "${edits[@]}" "$file"
+}
+
+pi_roam_manifest() {
+    curl -fsSL https://dl.earendil.com/pi-roam/stable/manifest.json | jq -e 'select(.format == 2)'
+}
+
+# package.nix reads everything from the manifest; upstream only serves its current build
+bump_pi_roam() {
+    local dir=${1%/*} version=$2 manifest
+    manifest=$(pi_roam_manifest) || { echo "pi-roam: no manifest in the known format" >&2 && return 1; }
+    if [[ -n $version && $version != "$(jq -r .piEnv <<<"$manifest")" ]]; then
+        echo "pi-roam: upstream no longer serves $version" >&2
+        return 1
+    fi
+    printf '%s\n' "$manifest" >"$dir/manifest.json"
 }
 
 # Newest of a repo's v<x.y.z>-nightly.* and v<x.y.z> releases: the stable one only
@@ -162,9 +271,44 @@ same_pnpm_lock() {
     done
 }
 
+# Bump a package nix-update can't move by version. `--commit` is handled here:
+# with `--version skip` nix-update would open an editor for the message.
+bump_custom() {
+    local attr=$1 file=$2 version='' commit='' old new rest=()
+    shift 2
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+            --version) version=$2 && shift ;;
+            --commit) commit=1 ;;
+            *) rest+=("$1") ;;
+        esac
+        shift
+    done
+    old=$(current_version "$file")
+    case $attr in
+        blacksmith | pi-roam)
+            [[ ${#rest[@]} -eq 0 ]] || { echo "$attr: unsupported arguments: ${rest[*]}" >&2 && return 2; }
+            "bump_${attr//-/_}" "$file" "$version" || return
+            ;;
+        *) bump_rev "$attr" "$file" "$version" ${rest[@]+"${rest[@]}"} || return ;;
+    esac
+    new=$(current_version "$file")
+    [[ $old == "$new" ]] || echo "Update $old -> $new in $file"
+    [[ $file != */package.nix ]] || file=${file%/*}
+    if [[ -n $commit ]] && ! git diff --quiet HEAD -- "$file"; then
+        git commit -m "$attr: $old -> $new" -- "$file"
+    fi
+}
+
 bump() {
-    local attr=$1
+    local attr=$1 file
     shift
+    file=$(file_of "$attr")
+    if [[ $attr == blacksmith || $attr == pi-roam || $(field version "$file") == *-unstable-* ]] &&
+        [[ ! " $* " =~ " --version "(skip|branch) ]]; then
+        bump_custom "$attr" "$file" "$@"
+        return
+    fi
     local args=() argsfile="by-name/${attr//.//}/nix-update-args"
     if [[ -f $argsfile ]]; then mapfile -t args < <(grep -v '^$' "$argsfile"); fi
     # checked against the caller's args only: nix-update-args carries its own --version
@@ -287,7 +431,7 @@ bump_outdated() {
 bump_all() {
     local f attr n=0 skipped=()
     while read -r f; do
-        grep -qE '(hash|sha256|sha512) = "' "$f" || continue
+        grep -qE '(hash|sha256|sha512) = "' "$f" || [[ -f ${f%/*}/manifest.json ]] || continue
         attr=$(attr_of "$f")
         n=$((n + 1))
         bump_quiet "$attr" "$@" || skipped+=("$attr")
