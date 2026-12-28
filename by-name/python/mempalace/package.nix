@@ -5,12 +5,12 @@
 }:
 python3Packages.buildPythonApplication rec {
   pname = "mempalace";
-  version = "3.12.0";
+  version = "3.12.1";
   pyproject = true;
 
   src = fetchPypi {
     inherit pname version;
-    hash = "sha256-9UzTHQUPyMdrqCK8ML6TWA7LuDinpQozXZoRkr0n0zU=";
+    hash = "sha256-smjA0X4FQK6BtUN/BVyflkyrCmL7QjlcQ078NNUkEEo=";
   };
 
   # The Stop hook has no setting to silence its per-turn "✦ N checkpoint saved" line; the save still happens.
