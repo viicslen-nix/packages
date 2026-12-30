@@ -35,14 +35,14 @@
 in
   pythonPackages.buildPythonApplication rec {
     pname = "krr";
-    version = "1.31.3";
+    version = "2.0.0";
     pyproject = true;
 
     src = fetchFromGitHub {
       owner = "robusta-dev";
       repo = "krr";
       tag = "v${version}";
-      hash = "sha256-wLimiOiJXPZ7bcznVCo+75++Pzbc3G9D+DMg981sndQ=";
+      hash = "sha256-3C+2XmZNY15Kj6zqoozfgw6tj6/vhTlH9Mq0SlLTud0=";
     };
 
     postPatch = ''

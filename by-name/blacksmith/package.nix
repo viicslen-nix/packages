@@ -8,18 +8,18 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "blacksmith";
-  version = "0.7.242";
+  version = "0.7.249";
 
   src = fetchurl (
     if stdenvNoCC.hostPlatform.isLinux && stdenvNoCC.hostPlatform.isx86_64
     then {
       url = "https://clireleases.blacksmith.sh/cli/v${finalAttrs.version}/linux/amd64/blacksmith";
-      hash = "sha256-zbhZJ0NU5eQfWEunbf7ySFWLPdXkdsw8ZWU57EF2Osg=";
+      hash = "sha256-FMABRkNvOK3IPFK8JXOyoi3LU9a2CObrlZfdguz+Y48=";
     }
     else if stdenvNoCC.hostPlatform.isLinux && stdenvNoCC.hostPlatform.isAarch64
     then {
       url = "https://clireleases.blacksmith.sh/cli/v${finalAttrs.version}/linux/arm64/blacksmith";
-      hash = "sha256-aLpXrwxL0SeNn7LBintvEgjdGxxWMIMIdxmu0h3f3KE=";
+      hash = "sha256-1hJ7zGsvfMACKu5yT6rK4p0x+yCnEr394Wio5qBaf4E=";
     }
     else throw "Unsupported platform: ${stdenvNoCC.hostPlatform.system}"
   );

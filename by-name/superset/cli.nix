@@ -8,13 +8,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "superset-cli";
-  version = "2.1.0";
+  version = "2.2.0";
 
   src = fetchurl (
     if stdenv.hostPlatform.isLinux && stdenv.hostPlatform.isx86_64
     then {
       url = "https://github.com/superset-sh/superset/releases/download/cli-v${finalAttrs.version}/paradev-linux-x64.tar.gz";
-      hash = "sha256-MpgG+pvypi+okW03AWWdWzDzKj4wk00EkXvda0Plons=";
+      hash = "sha256-feZy688b/vrOxXc8TC3VfYobfZV/3+Tz1p8RkQrjwv4=";
     }
     else throw "Unsupported platform: ${stdenv.hostPlatform.system}"
   );

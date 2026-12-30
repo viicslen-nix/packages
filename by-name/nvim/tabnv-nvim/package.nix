@@ -2,12 +2,12 @@
 with pkgs;
   vimUtils.buildVimPlugin {
     pname = "tabnv.nvim";
-    version = "0-unstable-2026-12-23";
+    version = "0-unstable-2026-12-28";
 
     src = fetchFromGitHub {
       owner = "thiru";
       repo = "tabnv.nvim";
-      rev = "e74c118efa4196db675f0a8ccfccfd3c0d4926b9";
-      sha256 = "sha256-Kqx76N0kdFldNLjF4Q0/AHQ39pEZBNDZSsmo2Rqc8Ns=";
+      rev = "05d5bb41e976b2e97f52db24679730ec42a91df3";
+      sha256 = "sha256-X6k3lr190EXGwCa5HIDIE+AXvt+Tz6ojDDHGlgYHu3Q=";
     };
   }

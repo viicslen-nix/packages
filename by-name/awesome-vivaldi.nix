@@ -5,13 +5,13 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "awesome-vivaldi";
-  version = "0-unstable-2026-12-21";
+  version = "0-unstable-2026-12-27";
 
   # the repo is ~750M of docs, themes and reverse-engineering dumps; take the modpack only
   src = fetchFromGitHub {
     owner = "PaRr0tBoY";
     repo = "Awesome-Vivaldi";
-    rev = "6ae859680e58fb74acb5fa22d72639ccd24455fd";
+    rev = "1d5712c5fd520069484452f8846e33ebc5a51f52";
     hash = "sha256-7Pn5nxNPOQ66vgFfs8pLZ6Fpl2iVpd+PDsidIKddeXg=";
     sparseCheckout = [
       "Vivaldi8.0Stable/CSS"
