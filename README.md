@@ -32,6 +32,7 @@ The attr is the path under `by-name/` with `/` as `.`. A directory with a
 | **PHP & Laravel** | `laravel.{cli,cloud-cli,lsp}`, `php.{phpantom-lsp,pun}` |
 | **Neovim** | `nvim.{laravel-nvim,mcp-hub,neotest-pest,tabnv-nvim,worktrees-nvim}`, used by the nixvim subflake |
 | **Dev tools** | `blacksmith`, `iris`, `kubernetes.krr` |
+| **3D printing** | `orca-slicer.nightly` |
 | **System** | `refind-plus`, `pixelflasher`, `app-images.{responsively,vial}`, `scripts.{git-carve-submodule,system-install,system-upgrade}` |
 
 `just packages` prints the current set.
@@ -76,6 +77,8 @@ Each bump prints one line; the full log is in
 - Upstreams other than GitHub, GitLab, PyPI, npm and crates.io need
   `--version <x>`. Per-package flags go in a `nix-update-args` file, one per
   line. Multi-platform `fetchurl` needs a second pass with `--system aarch64-linux`.
+- An empty `manual-bump` file in a package's directory keeps `bump-outdated`
+  away from it; `outdated` still shows the newer version.
 - A `package-lock.json` beside an npm package is generated; `bump`
   regenerates it and `npmDepsHash`.
 

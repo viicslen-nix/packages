@@ -14,6 +14,7 @@
 #
 # A package directory may hold a `nix-update-args` file, one argument per
 # line, that `bump` passes before any given on the command line.
+# A `manual-bump` file keeps `bump-outdated` away from the package.
 set -euo pipefail
 
 # the subflake root, wherever it is checked out
@@ -156,6 +157,7 @@ outdated() {
         fi
         # a rev pin is behind whenever the branch moved, even within the same day
         if [[ -n $rev ]] && ! grep -q "$rev" "$f"; then mark='  <- update'; fi
+        if [[ -n $mark && -e ${f%/*}/manual-bump ]]; then mark='  (manual bump)'; fi
         printf '%-24s %-14s %-14s%s\n' "$attr" "$current" "$latest" "$mark"
     done < <(package_files ! -path 'by-name/scripts/*')
     # ponytail: '-' means the repo publishes no matching release (tagless)
